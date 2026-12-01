@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>管理后台 · AI 提效项目导航</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%234f46e5'/><path d='M16 7l2.2 6.8L25 16l-6.8 2.2L16 25l-2.2-6.8L7 16l6.8-2.2z' fill='white'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <!-- 未登录：管理员登录页 -->
+  <section class="login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="login-head">
+        <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4z"/></svg></span>
+        <div>
+          <h1>AI 提效导航 · 管理后台</h1>
+          <p>请使用管理员账号登录后，增删项目卡片与团队分类</p>
+        </div>
+      </div>
+      <form id="loginForm">
+        <label class="field"><span>用户名</span><input name="username" required autocomplete="username" placeholder="admin" /></label>
+        <label class="field"><span>密码</span><input name="password" type="password" required autocomplete="current-password" /></label>
+        <p class="form-error" data-error></p>
+        <button class="btn btn-primary btn-full" type="submit">登录管理后台</button>
+      </form>
+      <div class="login-foot">
+        <a href="/">← 返回公开导航主页</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 已登录：控制台主界面 -->
+  <div class="console" id="consoleView" hidden>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <a href="/" class="brand-link">
+            <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4z"/></svg></span>
+            <span>AI 提效导航</span>
+          </a>
+          <span class="brand-tag">管理后台</span>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-ghost btn-sm" href="/">← 查看导航主页</a>
+          <button class="btn btn-ghost btn-sm" id="healthBtn" type="button">检测可用性</button>
+          <span class="admin-pill"><i></i><span id="adminName">admin</span></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">退出</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main">
+      <section class="kpis" id="kpis"></section>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-tab="projects">项目卡片管理</button>
+        <button type="button" data-tab="teams">团队与分类层级</button>
+        <button type="button" data-tab="admins">管理员账号</button>
+      </div>
+
+      <!-- Tab 1: 项目卡片管理 -->
+      <section class="panel" id="tab-projects">
+        <div class="toolbar">
+          <input class="input" id="projSearch" type="search" placeholder="搜索项目名称、负责人、标签…" />
+          <select class="input select" id="projTeamFilter"><option value="all">全部团队</option></select>
+          <select class="input select" id="projStatusFilter">
+            <option value="all">全部状态</option>
+            <option value="online">运行中</option>
+            <option value="beta">公测</option>
+            <option value="dev">开发中</option>
+            <option value="offline">已下线</option>
+          </select>
+          <button class="btn btn-primary" id="newProjectBtn" type="button">＋ 新增项目卡片</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>项目卡片</th>
+                <th>所属团队（独立主页）</th>
+                <th>状态 / 可用性</th>
+                <th>滚动看板</th>
+                <th>推送密钥</th>
+                <th class="right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="projectRows"></tbody>
+          </table>
+          <div class="empty" id="projectEmpty" hidden>暂无符合条件的项目卡片</div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 团队与分类层级 -->
+      <section class="panel" id="tab-teams" hidden>
+        <div class="toolbar">
+          <p class="toolbar-note">每个团队既可在总主页分层展示，也拥有专属主页 <code>/team/&lt;标识&gt;</code>，方便团队独立对外分享。</p>
+          <button class="btn btn-primary" id="newTeamBtn" type="button">＋ 新建团队 / 分类</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>团队 / 分类</th>
+                <th>独立主页地址</th>
+                <th>负责人与联系</th>
+                <th>项目数</th>
+                <th>排序</th>
+                <th class="right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="teamRows"></tbody>
+          </table>
+          <div class="empty" id="teamEmpty" hidden>暂无团队分类，点击右上角「新建团队 / 分类」创建。</div>
+        </div>
+      </section>
+
+      <!-- Tab 3: 管理员账号 -->
+      <section class="panel" id="tab-admins" hidden>
+        <div class="admin-grid">
+          <div class="subcard">
+            <h3>已有管理员</h3>
+            <ul class="admin-list" id="adminList"></ul>
+          </div>
+          <div class="subcard">
+            <h3>添加新管理员</h3>
+            <form id="addAdminForm" class="stack-form">
+              <label class="field"><span>用户名</span><input name="username" required placeholder="3-32 位字母/数字" autocomplete="off" /></label>
+              <label class="field"><span>初始密码</span><input name="password" type="password" required placeholder="至少 8 位" autocomplete="new-password" /></label>
+              <button class="btn btn-primary" type="submit">创建管理员</button>
+            </form>
+            <hr class="sep" />
+            <h3>修改当前密码</h3>
+            <form id="passwordForm" class="stack-form">
+              <label class="field"><span>原密码</span><input name="oldPassword" type="password" required autocomplete="current-password" /></label>
+              <label class="field"><span>新密码</span><input name="newPassword" type="password" required placeholder="至少 8 位" autocomplete="new-password" /></label>
+              <button class="btn btn-ghost" type="submit">更新密码</button>
+            </form>
+            <p class="form-error" id="adminErr"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 新增 / 编辑项目卡片 -->
+  <dialog id="projectDialog" class="dialog">
+    <form method="dialog" id="projectForm" class="dialog-body">
+      <div class="dialog-head">
+        <h2 data-title>新增项目卡片</h2>
+        <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <div class="form-grid">
+        <label class="field span-2"><span>项目名称 *</span><input name="name" required maxlength="40" /></label>
+        <label class="field"><span>图标（Emoji）</span><input name="icon" maxlength="8" placeholder="🤖" /></label>
+        <label class="field"><span>主题色</span><input name="color" type="color" value="#4f46e5" /></label>
+        <label class="field span-4"><span>访问地址 *</span><input name="url" required placeholder="http://10.0.0.1:8080 或 /path" /></label>
+        <label class="field span-4"><span>项目简介</span><textarea name="description" rows="2" maxlength="300"></textarea></label>
+        <label class="field span-2"><span>所属团队 / 分类</span>
+          <select name="teamId"><option value="">未分类（独立显示）</option></select>
+        </label>
+        <label class="field span-2"><span>自定义团队名（未选团队时生效）</span><input name="team" maxlength="40" /></label>
+        <label class="field span-2"><span>负责人</span><input name="owner" maxlength="40" /></label>
+        <label class="field span-2"><span>状态</span>
+          <select name="status">
+            <option value="online">运行中</option><option value="beta">公测</option>
+            <option value="dev">开发中</option><option value="offline">已下线</option>
+          </select>
+        </label>
+        <label class="field span-2"><span>联系方式</span><input name="contact" maxlength="80" placeholder="邮箱 / IM 群" /></label>
+        <label class="field span-2"><span>标签（逗号分隔）</span><input name="tags" placeholder="研发, 代码" /></label>
+        <label class="field span-4"><span>附加链接（每行：名称|地址）</span><textarea name="links" rows="2" placeholder="使用文档|http://10.0.0.1:8080/docs"></textarea></label>
+        <label class="field span-2"><span>排序值（越大越靠前）</span><input name="sortOrder" type="number" step="1" value="0" /></label>
+        <label class="field check span-2"><input name="pinned" type="checkbox" /><span>在主页置顶显示</span></label>
+      </div>
+      <p class="form-error" data-error></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>取消</button>
+        <button type="submit" class="btn btn-primary" value="submit">保存项目</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 新增 / 编辑团队分类 -->
+  <dialog id="teamDialog" class="dialog">
+    <form method="dialog" id="teamForm" class="dialog-body">
+      <div class="dialog-head">
+        <h2 data-title>新建团队 / 分类</h2>
+        <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <div class="form-grid">
+        <label class="field span-3"><span>团队名称 *</span><input name="name" required maxlength="40" placeholder="如：大模型平台组" /></label>
+        <label class="field"><span>图标（Emoji）</span><input name="icon" maxlength="8" placeholder="🚀" /></label>
+        <label class="field span-4">
+          <span>URL 标识（slug）* <small class="muted" id="slugPreview">/team/...</small></span>
+          <input name="slug" required maxlength="32" placeholder="小写字母/数字/连字符，如：llm-platform" />
+        </label>
+        <label class="field span-4"><span>团队简介</span><textarea name="description" rows="2" maxlength="200" placeholder="介绍该团队负责的 AI 提效方向"></textarea></label>
+        <label class="field span-2"><span>负责人</span><input name="leader" maxlength="40" /></label>
+        <label class="field span-2"><span>联系方式</span><input name="contact" maxlength="80" /></label>
+        <label class="field span-2"><span>排序值（越大越靠前）</span><input name="sortOrder" type="number" step="1" value="50" /></label>
+      </div>
+      <p class="form-error" data-error></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>取消</button>
+        <button type="submit" class="btn btn-primary" value="submit">保存团队</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 项目更新管理 -->
+  <dialog id="updatesDialog" class="dialog">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 data-title>滚动看板更新管理</h2>
+        <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <form id="updateForm" class="update-form">
+        <div class="form-grid">
+          <label class="field span-3"><span>更新标题 *</span><input name="title" required maxlength="120" /></label>
+          <label class="field"><span>类型</span>
+            <select name="type">
+              <option value="page">新页面</option><option value="feature">新功能</option>
+              <option value="improve">优化</option><option value="fix">修复</option><option value="notice">公告</option>
+            </select>
+          </label>
+          <label class="field span-2"><span>详情说明</span><input name="content" maxlength="1000" /></label>
+          <label class="field span-2"><span>跳转链接</span><input name="link" placeholder="可选" /></label>
+        </div>
+        <p class="form-error" data-error></p>
+        <div class="dialog-actions"><button class="btn btn-primary btn-sm" type="submit">发布一条更新</button></div>
+      </form>
+      <ol class="timeline" data-list></ol>
+    </div>
+  </dialog>
+
+  <!-- 推送密钥 -->
+  <dialog id="keyDialog" class="dialog">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 data-title>推送密钥</h2>
+        <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <div data-content></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

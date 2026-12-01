@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NEXUS // AI — 黑科技特效样板页</title>
+  <!--
+    ════════════════════════════════════════════════════════════════
+     黑科技特效样板页（供各团队参考 / 复制）
+     ────────────────────────────────────────────────────────────────
+     文件结构：
+       index.html     页面结构，每个区块上方都有「【特效 N】」注释
+       showcase.css   所有样式（按特效编号分段）
+       showcase.js    2D Canvas / DOM 特效（无任何依赖，可单独拷贝）
+       hero3d.js      首屏 WebGL 3D 场景（依赖 Three.js，CDN 引入）
+     特效清单：
+       01 开机引导动画        02 自定义光标 + 磁吸按钮   03 滚动进度条
+       04 WebGL 3D AI 核心    05 故障(Glitch)文字        06 打字机副标题
+       07 HUD 角标与实时读数  08 霓虹流光边框按钮        09 双向倾斜跑马灯
+       10 环形进度 + 数字滚动 11 GLSL 极光流体着色器     12 3D 点阵地球 + 飞线
+       13 全息镭射倾斜卡片    14 终端打字日志            15 雷达扫描
+       16 音频频谱可视化      17 矩阵代码雨              18 文字解码(Scramble)
+       19 合成波(Synthwave)霓虹地平线                     20 扫描线 + 噪点覆盖层
+    ════════════════════════════════════════════════════════════════
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="showcase.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 【特效 01】开机引导动画 -->
+  <div class="boot" id="boot">
+    <div class="boot-inner">
+      <div class="boot-logo" data-text="NEXUS">NEXUS</div>
+      <pre class="boot-log" id="bootLog"></pre>
+      <div class="boot-bar"><i id="bootBar"></i></div>
+      <div class="boot-meta"><span id="bootPct">000%</span><span>点击任意处跳过</span></div>
+    </div>
+  </div>
+
+  <!-- 【特效 20】扫描线 + 噪点覆盖层 -->
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <!-- 【特效 02】自定义光标 -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- 【特效 03】滚动进度条 -->
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+  <nav class="nav">
+    <a class="nav-brand" href="#top"><span class="hex"></span>NEXUS<em>//AI</em></a>
+    <div class="nav-links">
+      <a href="#core" data-magnetic>核心</a>
+      <a href="#flow" data-magnetic>流体</a>
+      <a href="#globe" data-magnetic>网络</a>
+      <a href="#modules" data-magnetic>模块</a>
+      <a href="#neural" data-magnetic>拓扑</a>
+      <a href="#morph" data-magnetic>粒子</a>
+      <a href="#lab" data-magnetic>实验室</a>
+      <a href="#command" data-magnetic>指挥中心</a>
+      <a class="nav-light" href="/showcase-light/" data-magnetic>☀ 浅色样板</a>
+      <a class="nav-back" href="/" data-magnetic>← 返回导航</a>
+    </div>
+  </nav>
+
+  <!-- 【特效 04-08】首屏：WebGL 3D 核心 + 故障文字 + 打字机 + HUD + 霓虹按钮 -->
+  <header class="hero" id="top">
+    <canvas id="hero3d"></canvas>
+    <div class="hero-vignette"></div>
+
+    <!-- HUD 四角 -->
+    <div class="hud hud-tl"><span>SYS.STATUS</span><b class="ok">● ONLINE</b><span id="hudClock">--:--:--</span></div>
+    <div class="hud hud-tr"><span>CORE.TEMP</span><b id="hudTemp">36.6°C</b><span>NODES <b id="hudNodes">0</b></span></div>
+    <div class="hud hud-bl"><span>LAT 31.2304° N</span><span>LNG 121.4737° E</span><span id="hudFps">FPS --</span></div>
+    <div class="hud hud-br"><span>NEURAL LOAD</span><div class="hud-bars" id="hudBars"></div></div>
+
+    <div class="hero-content">
+      <div class="tagline"><span class="blink">▍</span>AI 提效 · 特效样板 v2.0</div>
+      <h1 class="glitch" data-text="NEXUS // AI">NEXUS // AI</h1>
+      <p class="typed"><span id="typed"></span><span class="caret">_</span></p>
+      <div class="hero-cta">
+        <a class="btn-neon" href="#modules" data-magnetic><span>探索特效模块</span></a>
+        <a class="btn-outline" href="#command" data-magnetic>进入指挥中心 →</a>
+      </div>
+    </div>
+    <div class="scroll-hint"><span>SCROLL</span><i></i></div>
+  </header>
+
+  <!-- 【特效 09】双向倾斜跑马灯 -->
+  <section class="marquee-wrap" aria-hidden="true">
+    <div class="marquee m1"><div>
+      <span>LARGE LANGUAGE MODEL</span><span>✦</span><span>RETRIEVAL AUGMENTED</span><span>✦</span><span>MULTI-AGENT</span><span>✦</span><span>VECTOR SEARCH</span><span>✦</span>
+      <span>LARGE LANGUAGE MODEL</span><span>✦</span><span>RETRIEVAL AUGMENTED</span><span>✦</span><span>MULTI-AGENT</span><span>✦</span><span>VECTOR SEARCH</span><span>✦</span>
+    </div></div>
+    <div class="marquee m2"><div>
+      <span>智能体编排</span><span>◆</span><span>多模态感知</span><span>◆</span><span>知识图谱</span><span>◆</span><span>自动化工作流</span><span>◆</span>
+      <span>智能体编排</span><span>◆</span><span>多模态感知</span><span>◆</span><span>知识图谱</span><span>◆</span><span>自动化工作流</span><span>◆</span>
+    </div></div>
+  </section>
+
+  <!-- 【特效 10】环形进度 + 数字滚动 -->
+  <section class="section" id="core">
+    <div class="section-head reveal">
+      <span class="kicker">// 01 · SYSTEM METRICS</span>
+      <h2 data-scramble>实时系统指标</h2>
+      <p>环形进度条 + 数字滚动，进入视口时触发。适合展示项目的核心数据。</p>
+    </div>
+    <div class="metrics">
+      <div class="metric reveal" data-value="98.7" data-suffix="%" data-decimals="1" data-pct="0.987" style="--mc:#00f0ff">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg>
+        <div class="metric-val"><b>0</b><span>模型准确率</span></div>
+      </div>
+      <div class="metric reveal" data-value="12480" data-suffix="" data-pct="0.78" style="--mc:#ff2bd6">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg>
+        <div class="metric-val"><b>0</b><span>日调用次数</span></div>
+      </div>
+      <div class="metric reveal" data-value="320" data-suffix="ms" data-pct="0.64" style="--mc:#7cff6b">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg>
+        <div class="metric-val"><b>0</b><span>平均响应</span></div>
+      </div>
+      <div class="metric reveal" data-value="4.6" data-suffix="x" data-decimals="1" data-pct="0.92" style="--mc:#a46bff">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg>
+        <div class="metric-val"><b>0</b><span>效率提升</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 【特效 11】GLSL 极光流体着色器（原生 WebGL，无依赖） -->
+  <section class="flow" id="flow">
+    <canvas id="flowCanvas"></canvas>
+    <div class="flow-content reveal">
+      <span class="kicker">// 02 · NEURAL FLOW FIELD</span>
+      <h2 class="flow-title" data-scramble>神经流体场</h2>
+      <p>纯 GLSL 片元着色器实现的域扭曲噪声（Domain Warping），移动鼠标搅动流场。</p>
+    </div>
+  </section>
+
+  <!-- 【特效 12】3D 点阵地球 + 飞线（支持深色 / 浅色预览切换） -->
+  <section class="section split" id="globe">
+    <div class="split-text reveal">
+      <span class="kicker">// 03 · GLOBAL NETWORK</span>
+      <h2 data-scramble>全球算力网络</h2>
+      <p>Canvas 2D 手写透视投影：斐波那契球面均匀分布点阵，大圆弧飞线带光点拖尾。按住鼠标可拖拽旋转，右侧可实时切换浅色瓷白样式。</p>
+      <ul class="spec">
+        <li><b>1,200</b><span>点阵节点</span></li>
+        <li><b>0</b><span>外部依赖</span></li>
+        <li><b>60</b><span>FPS</span></li>
+      </ul>
+      <a class="inline-link" href="/showcase-light/#globe" data-magnetic>体验完整浅色高定样板页 →</a>
+    </div>
+    <div class="globe-box reveal">
+      <div class="globe-switch" role="group" aria-label="地球主题切换">
+        <button type="button" class="active" data-globe-theme="dark">深色霓虹</button>
+        <button type="button" data-globe-theme="light">浅色瓷白</button>
+      </div>
+      <canvas id="globeCanvas"></canvas>
+      <div class="globe-ring"></div>
+    </div>
+  </section>
+
+  <!-- 【特效 13】全息镭射倾斜卡片 -->
+  <section class="section" id="modules">
+    <div class="section-head reveal">
+      <span class="kicker">// 04 · HOLOGRAPHIC MODULES</span>
+      <h2 data-scramble>全息模块卡片</h2>
+      <p>鼠标悬浮时 3D 倾斜，带跟随光泽和彩虹镭射膜。</p>
+    </div>
+    <div class="holo-grid">
+      <div class="holo reveal" style="--h1:#00f0ff;--h2:#3b82f6">
+        <div class="holo-inner">
+          <div class="holo-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="18"/><path d="M24 2v8M24 38v8M2 24h8M38 24h8"/></svg></div>
+          <span class="holo-id">MOD-001</span>
+          <h3>多模态感知</h3>
+          <p>图像、语音、文本统一编码，跨模态理解与检索。</p>
+          <div class="holo-foot"><span>LATENCY 42ms</span><span>● ACTIVE</span></div>
+        </div>
+      </div>
+      <div class="holo reveal" style="--h1:#ff2bd6;--h2:#a855f7">
+        <div class="holo-inner">
+          <div class="holo-icon"><svg viewBox="0 0 48 48"><rect x="6" y="6" width="14" height="14" rx="3"/><rect x="28" y="6" width="14" height="14" rx="3"/><rect x="17" y="28" width="14" height="14" rx="3"/><path d="M13 20v4h22v-4M24 24v4"/></svg></div>
+          <span class="holo-id">MOD-002</span>
+          <h3>智能体编排</h3>
+          <p>多个 Agent 分工协作，自动拆解任务并汇总结果。</p>
+          <div class="holo-foot"><span>AGENTS 16</span><span>● ACTIVE</span></div>
+        </div>
+      </div>
+      <div class="holo reveal" style="--h1:#7cff6b;--h2:#06b6d4">
+        <div class="holo-inner">
+          <div class="holo-icon"><svg viewBox="0 0 48 48"><path d="M6 36l10-12 8 8 10-14 8 10"/><path d="M6 42h36"/></svg></div>
+          <span class="holo-id">MOD-003</span>
+          <h3>知识图谱推理</h3>
+          <p>实体关系抽取与图上推理，答案可追溯来源。</p>
+          <div class="holo-foot"><span>NODES 2.4M</span><span>● ACTIVE</span></div>
+        </div>
+      </div>
+      <div class="holo reveal" style="--h1:#a46bff;--h2:#6366f1">
+        <div class="holo-inner">
+          <div class="holo-icon"><svg viewBox="0 0 48 48"><path d="M16 14l-10 10 10 10M32 14l10 10-10 10M27 10l-6 28"/></svg></div>
+          <span class="holo-id">MOD-004</span>
+          <h3>代码生成引擎</h3>
+          <p>仓库级上下文索引、跨文件重构与自动化单测生成。</p>
+          <div class="holo-foot"><span>ACCEPT 68%</span><span>● ACTIVE</span></div>
+        </div>
+      </div>
+      <div class="holo reveal" style="--h1:#fbbf24;--h2:#f97316">
+        <div class="holo-inner">
+          <div class="holo-icon"><svg viewBox="0 0 48 48"><path d="M8 24h4l4-10 5 20 5-14 4 8 4-4h6"/></svg></div>
+          <span class="holo-id">MOD-005</span>
+          <h3>语音实时交互</h3>
+          <p>端到端流式语音识别与低延迟情感合成对话。</p>
+          <div class="holo-foot"><span>RTT 180ms</span><span>● ACTIVE</span></div>
+        </div>
+      </div>
+      <div class="holo reveal" style="--h1:#38bdf8;--h2:#ec4899">
+        <div class="holo-inner">
+          <div class="holo-icon"><svg viewBox="0 0 48 48"><rect x="6" y="26" width="8" height="14" rx="2"/><rect x="20" y="16" width="8" height="24" rx="2"/><rect x="34" y="8" width="8" height="32" rx="2"/></svg></div>
+          <span class="holo-id">MOD-006</span>
+          <h3>数据洞察 BI</h3>
+          <p>自然语言转 SQL 与多维图表自动归因分析。</p>
+          <div class="holo-foot"><span>QPS 1.8K</span><span>● ACTIVE</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 【特效 21】AI 神经拓扑推理流 -->
+  <section class="section" id="neural">
+    <div class="section-head reveal">
+      <span class="kicker">// 05 · NEURAL INFERENCE TOPOLOGY</span>
+      <h2 data-scramble>神经拓扑推理流</h2>
+      <p>五层多智能体协同拓扑网络。点击任意节点即可沿突触链路发射脉冲数据包。</p>
+    </div>
+    <div class="panel neural-panel reveal">
+      <div class="panel-head"><i></i><i></i><i></i><span>TOPOLOGY // DAG ROUTER</span><b id="neuralStat">CLICK NODE TO FIRE · 5 LAYERS</b></div>
+      <canvas id="neuralCanvas"></canvas>
+    </div>
+  </section>
+
+  <!-- 【特效 22】3D 粒子形态变换 -->
+  <section class="section" id="morph">
+    <div class="section-head reveal">
+      <span class="kicker">// 06 · 3D PARTICLE MORPHING</span>
+      <h2 data-scramble>3D 粒子形态变换</h2>
+      <p>1,400 颗粒子在文字、球体星云、DNA 双螺旋与量子圆环间丝滑跃迁，支持鼠标排斥力场。</p>
+    </div>
+    <div class="morph-stage reveal">
+      <canvas id="morphCanvas"></canvas>
+      <div class="morph-controls" role="group" aria-label="粒子形态切换">
+        <button type="button" class="active" data-shape="nexus">NEXUS</button>
+        <button type="button" data-shape="sphere">球体星云</button>
+        <button type="button" data-shape="helix">DNA 螺旋</button>
+        <button type="button" data-shape="torus">量子圆环</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 【特效 23】赛博交互实验室 Bento -->
+  <section class="section" id="lab">
+    <div class="section-head reveal">
+      <span class="kicker">// 07 · CYBER INTERACTIVE LAB</span>
+      <h2 data-scramble>赛博交互实验室</h2>
+      <p>磁力蜂窝阵列、引力井粒子轨道与实时 Token 流式测速，即插即用的高互动组件。</p>
+    </div>
+    <div class="lab-grid">
+      <div class="panel lab-card reveal">
+        <div class="panel-head"><span>HEX MAGNETIC MATRIX</span><b>HOVER / CLICK</b></div>
+        <canvas id="hexCanvas"></canvas>
+      </div>
+      <div class="panel lab-card reveal">
+        <div class="panel-head"><span>GRAVITY ORBIT WELLS</span><button type="button" class="mini-btn" id="resetGravity">重置引力井</button></div>
+        <canvas id="gravityCanvas"></canvas>
+      </div>
+      <div class="panel lab-card lab-tok reveal">
+        <div class="panel-head"><span>TOKEN STREAM BENCH</span><b id="tokSpeed">148 tok/s</b></div>
+        <div class="tok-tabs" role="group" aria-label="模型切换">
+          <button type="button" class="active" data-tok-model="flash">Flash-1.5</button>
+          <button type="button" data-tok-model="reason">Reason-R2</button>
+          <button type="button" data-tok-model="code">Coder-Pro</button>
+        </div>
+        <pre class="tok-out" id="tokenStream"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 【特效 14-17】指挥中心：终端 / 雷达 / 频谱 / 矩阵雨 -->
+  <section class="section" id="command">
+    <div class="section-head reveal">
+      <span class="kicker">// 08 · COMMAND CENTER</span>
+      <h2 data-scramble>指挥中心</h2>
+      <p>终端打字日志、雷达扫描、音频频谱、矩阵代码雨，组合成监控大屏。</p>
+    </div>
+    <div class="cc-grid">
+      <div class="panel cc-term reveal">
+        <div class="panel-head"><i></i><i></i><i></i><span>nexus@core: ~/agents</span></div>
+        <pre class="terminal" id="terminal"></pre>
+      </div>
+      <div class="panel cc-radar reveal">
+        <div class="panel-head"><span>RADAR // SECTOR 7</span><b id="radarCount">0 TARGETS</b></div>
+        <canvas id="radarCanvas"></canvas>
+      </div>
+      <div class="panel cc-spectrum reveal">
+        <div class="panel-head"><span>SIGNAL SPECTRUM</span><b>48 kHz</b></div>
+        <canvas id="spectrumCanvas"></canvas>
+      </div>
+      <div class="panel cc-matrix reveal">
+        <div class="panel-head"><span>DATA STREAM</span><b class="ok">● LIVE</b></div>
+        <canvas id="matrixCanvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- 【特效 19】合成波霓虹地平线 -->
+  <section class="synth" aria-label="结尾">
+    <div class="synth-sky">
+      <div class="stars"></div>
+      <div class="sun"></div>
+      <svg class="mountains" viewBox="0 0 1200 200" preserveAspectRatio="none"><polygon points="0,200 0,140 90,90 170,130 260,60 360,120 450,70 540,130 620,40 720,120 800,80 900,140 980,70 1080,120 1200,90 1200,200"/></svg>
+    </div>
+    <div class="synth-floor"><div class="floor-grid"></div></div>
+    <div class="synth-content">
+      <h2 class="chrome">THE FUTURE<br />IS NOW</h2>
+      <a class="btn-neon" href="/" data-magnetic><span>返回 AI 提效导航</span></a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>NEXUS // AI · 黑科技特效样板页</span>
+    <span>所有特效源码见 showcase.css / showcase.js / hero3d.js，按【特效编号】查找</span>
+  </footer>
+
+  <script src="showcase.js"></script>
+  <script type="module" src="hero3d.js"></script>
+</body>
+</html>

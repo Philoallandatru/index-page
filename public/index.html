@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 提效项目导航</title>
+  <meta name="description" content="汇集各团队 AI 提效项目的统一入口" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%234f46e5'/><path d='M16 7l2.2 6.8L25 16l-6.8 2.2L16 25l-2.2-6.8L7 16l6.8-2.2z' fill='white'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="grid-pattern"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4z"/></svg></span>
+        <span class="brand-text">AI 提效导航</span>
+        <span class="brand-tag">AI HUB</span>
+      </a>
+      <nav class="top-nav" aria-label="主导航">
+        <a href="#teams" data-nav="teams">团队分区</a>
+        <a href="#grid" data-nav="projects">项目广场</a>
+        <a href="#globalTicker" data-nav="updates">全站动态</a>
+        <a href="/showcase/" target="_blank" rel="noopener">深色样板 ↗</a>
+        <a href="/showcase-light/" target="_blank" rel="noopener">浅色样板 ↗</a>
+        <button type="button" data-action="api-docs">推送接入</button>
+      </nav>
+      <div class="top-utils" id="topUtils">
+        <button type="button" class="search-trigger" data-action="focus-search" title="快速搜索">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span>搜索</span><kbd>/</kbd>
+        </button>
+        <span class="top-status" id="topStatus"><i></i><span>加载中…</span></span>
+        <a class="btn-admin-link" href="/admin/">管理后台</a>
+      </div>
+      <div class="admin-bar" id="adminBar" hidden>
+        <span class="admin-badge"><i></i><span id="adminName"></span></span>
+        <button class="btn btn-primary btn-sm" data-action="new-project">＋ 新增项目</button>
+        <a class="btn btn-ghost btn-sm" href="/admin/">进入管理后台</a>
+        <button class="btn btn-ghost btn-sm" data-action="admins">管理员</button>
+        <button class="btn btn-ghost btn-sm" data-action="health-check" title="立即检测所有项目地址">检测可用性</button>
+        <button class="btn btn-ghost btn-sm" data-action="logout">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="team-breadcrumb" id="teamBreadcrumb" hidden></nav>
+    <section class="hero">
+      <canvas id="constellation" aria-hidden="true"></canvas>
+      <div class="eyebrow" id="heroEyebrow"><span class="pulse"></span>各团队 AI 项目统一入口</div>
+      <h1 id="heroTitle">发现团队里的<br /><span class="gradient-text">AI 提效工具</span></h1>
+      <p class="lead" id="heroLead">这里汇集各团队正在建设的 AI 项目，每个项目卡片都会实时滚动展示最近的页面更新。</p>
+      <div class="stats" id="stats"></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="搜索项目名称、团队、标签…" autocomplete="off" />
+        <kbd>/</kbd>
+      </div>
+      <div class="filters" id="filters"></div>
+    </section>
+
+    <section class="teams-strip" id="teams" hidden></section>
+
+    <section class="global-ticker" id="globalTicker" hidden>
+      <div class="gt-label"><span class="live-dot"></span>最新动态</div>
+      <div class="gt-viewport"><div class="gt-track" id="globalTrack"></div></div>
+    </section>
+
+    <section id="projectsWrap" aria-live="polite">
+      <div class="grid" id="grid"></div>
+    </section>
+    <div class="empty" id="empty" hidden>没有找到匹配的项目</div>
+  </main>
+
+  <footer class="footer container">
+    <span>© <span id="year"></span> AI 提效导航 · 各团队项目更新可通过接口推送</span>
+    <button class="link-btn" data-action="login" id="loginLink">管理员登录</button>
+  </footer>
+
+  <!-- 登录 -->
+  <dialog id="loginDialog" class="dialog dialog-sm">
+    <form method="dialog" id="loginForm" class="dialog-body">
+      <h2>管理员登录</h2>
+      <p class="muted">浏览无需登录，仅维护项目时需要管理员身份。</p>
+      <label class="field"><span>用户名</span><input name="username" required autocomplete="username" /></label>
+      <label class="field"><span>密码</span><input name="password" type="password" required autocomplete="current-password" /></label>
+      <p class="form-error" data-error></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>取消</button>
+        <button type="submit" class="btn btn-primary" value="submit">登录</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 新增 / 编辑项目 -->
+  <dialog id="projectDialog" class="dialog">
+    <form method="dialog" id="projectForm" class="dialog-body">
+      <h2 data-title>新增项目</h2>
+      <div class="form-grid">
+        <label class="field span-2"><span>项目名称 *</span><input name="name" required maxlength="40" /></label>
+        <label class="field"><span>图标（Emoji）</span><input name="icon" maxlength="8" placeholder="🤖" /></label>
+        <label class="field"><span>主题色</span><input name="color" type="color" value="#6366f1" /></label>
+        <label class="field span-4"><span>访问地址 *</span><input name="url" required placeholder="http://10.0.0.1:8080 或 /path" /></label>
+        <label class="field span-4"><span>项目简介</span><textarea name="description" rows="3" maxlength="300"></textarea></label>
+        <label class="field span-2"><span>所属团队 / 分类</span>
+          <select name="teamId"><option value="">未分类（独立显示）</option></select>
+        </label>
+        <label class="field span-2"><span>自定义团队名（未选团队时生效）</span><input name="team" maxlength="40" /></label>
+        <label class="field"><span>负责人</span><input name="owner" maxlength="40" /></label>
+        <label class="field"><span>状态</span>
+          <select name="status">
+            <option value="online">运行中</option><option value="beta">公测</option>
+            <option value="dev">开发中</option><option value="offline">已下线</option>
+          </select>
+        </label>
+        <label class="field span-2"><span>联系方式</span><input name="contact" maxlength="80" placeholder="邮箱 / IM 群" /></label>
+        <label class="field span-2"><span>标签（逗号分隔）</span><input name="tags" placeholder="研发, 代码" /></label>
+        <label class="field span-4"><span>附加链接（每行一个：名称|地址）</span><textarea name="links" rows="2" placeholder="使用文档|http://10.0.0.1:8080/docs"></textarea></label>
+        <label class="field"><span>排序值（大的靠前）</span><input name="sortOrder" type="number" step="1" value="0" /></label>
+        <label class="field check"><input name="pinned" type="checkbox" /><span>置顶</span></label>
+      </div>
+      <p class="form-error" data-error></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>取消</button>
+        <button type="submit" class="btn btn-primary" value="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 项目更新（公开时间线 / 管理） -->
+  <dialog id="updatesDialog" class="dialog">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 data-title>更新记录</h2>
+        <button class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <form id="updateForm" class="update-form" hidden>
+        <div class="form-grid">
+          <label class="field span-3"><span>更新标题 *</span><input name="title" required maxlength="120" /></label>
+          <label class="field"><span>类型</span>
+            <select name="type">
+              <option value="page">新页面</option><option value="feature">新功能</option>
+              <option value="improve">优化</option><option value="fix">修复</option><option value="notice">公告</option>
+            </select>
+          </label>
+          <label class="field span-2"><span>详情</span><input name="content" maxlength="1000" /></label>
+          <label class="field span-2"><span>链接</span><input name="link" placeholder="可选" /></label>
+        </div>
+        <p class="form-error" data-error></p>
+        <div class="dialog-actions"><button class="btn btn-primary btn-sm" type="submit">发布更新</button></div>
+      </form>
+      <ol class="timeline" data-list></ol>
+    </div>
+  </dialog>
+
+  <!-- 推送密钥 -->
+  <dialog id="keyDialog" class="dialog">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 data-title>推送密钥</h2>
+        <button class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <div data-content></div>
+    </div>
+  </dialog>
+
+  <!-- 管理员账号 -->
+  <dialog id="adminsDialog" class="dialog">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2>管理员账号</h2>
+        <button class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <ul class="admin-list" data-list></ul>
+      <h3>添加管理员</h3>
+      <form id="addAdminForm" class="inline-form">
+        <input name="username" placeholder="用户名" required autocomplete="off" />
+        <input name="password" type="password" placeholder="密码（至少 8 位）" required autocomplete="new-password" />
+        <button class="btn btn-primary btn-sm" type="submit">添加</button>
+      </form>
+      <h3>修改我的密码</h3>
+      <form id="passwordForm" class="inline-form">
+        <input name="oldPassword" type="password" placeholder="原密码" required autocomplete="current-password" />
+        <input name="newPassword" type="password" placeholder="新密码（至少 8 位）" required autocomplete="new-password" />
+        <button class="btn btn-primary btn-sm" type="submit">修改</button>
+      </form>
+      <p class="form-error" data-error></p>
+    </div>
+  </dialog>
+
+  <!-- 推送接入说明（公开可查看） -->
+  <dialog id="apiDocsDialog" class="dialog">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2>更新看板 · 推送接口接入说明</h2>
+        <button class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+      <p class="muted">各团队服务可通过项目专属密钥向 <code>POST /api/push/updates</code> 推送更新，实时显示在对应项目卡片的滚动看板中。密钥由管理员在卡片右上角生成。</p>
+      <div class="api-fields">
+        <span><code>title</code> 必填，标题</span>
+        <span><code>type</code> page / feature / improve / fix / notice</span>
+        <span><code>content</code> 详情说明</span>
+        <span><code>link</code> 相关页面地址</span>
+        <span><code>external_id</code> 幂等去重 ID</span>
+      </div>
+      <div class="code-head">
+        <h3>curl 调用示例</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-copy-target="docCurl">复制</button>
+      </div>
+      <pre class="code" id="docCurl"></pre>
+      <div class="code-head">
+        <h3>Python 调用示例</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-copy-target="docPy">复制</button>
+      </div>
+      <pre class="code" id="docPy"></pre>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

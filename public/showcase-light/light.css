@@ -1,0 +1,312 @@
+/* ════════════════════════════════════════════════════════════════
+   PRISM // AI 浅色高定科技特效样板页 — 样式
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #f6f8fd;
+  --card: rgba(255, 255, 255, 0.72);
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --line: rgba(15, 23, 42, 0.08);
+  --indigo: #4f46e5;
+  --cyan: #0891b2;
+  --rose: #ec4899;
+  --violet: #7c3aed;
+  --ok: #10b981;
+  --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --display: "Space Grotesk", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", Consolas, "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body {
+  margin: 0; color: var(--ink); font-family: var(--sans); overflow-x: hidden;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(199, 210, 254, 0.55), transparent 65%),
+    radial-gradient(1000px 550px at 90% 5%, rgba(165, 243, 252, 0.5), transparent 60%),
+    var(--bg);
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+@media (pointer: fine) { body, a, button { cursor: none; } }
+
+/* ── 【浅色特效 01】光标 & 滚动进度条 ─────────────────────────── */
+.cursor-dot, .cursor-ring {
+  position: fixed; left: 0; top: 0; z-index: 999; pointer-events: none;
+  border-radius: 50%; transform: translate(-50%, -50%);
+}
+.cursor-dot { width: 6px; height: 6px; background: var(--indigo); }
+.cursor-ring {
+  width: 36px; height: 36px; border: 1.5px solid rgba(79, 70, 229, 0.45);
+  background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(2px);
+  transition: width 0.22s, height 0.22s, border-color 0.22s, background 0.22s;
+}
+.cursor-ring.hover { width: 58px; height: 58px; border-color: var(--rose); background: rgba(236, 72, 153, 0.08); }
+.cursor-ring.down { width: 24px; height: 24px; }
+@media (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 120; }
+.progress i {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--indigo), var(--cyan), var(--rose));
+}
+
+/* ── 导航栏 ────────────────────────────────────────────────── */
+.nav {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100;
+  width: min(1140px, calc(100% - 32px)); padding: 10px 14px 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  border-radius: 16px; background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.95); backdrop-filter: blur(18px);
+  box-shadow: 0 8px 30px -12px rgba(15, 23, 42, 0.14);
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; font: 700 16px var(--display); letter-spacing: 0.06em; }
+.nav-brand em { font-style: normal; color: var(--indigo); }
+.prism-gem {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: conic-gradient(from 40deg, #4f46e5, #06b6d4, #ec4899, #4f46e5);
+  box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.5);
+  animation: spin 10s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.nav-links a {
+  display: inline-block; padding: 7px 12px; border-radius: 10px;
+  font-size: 13px; font-weight: 500; color: var(--ink-2); transition: all 0.18s;
+}
+.nav-links a:hover { color: var(--indigo); background: rgba(79, 70, 229, 0.08); }
+.nav-links .nav-dark { background: #0f172a; color: #f8fafc; }
+.nav-links .nav-dark:hover { background: #1e293b; color: #fff; }
+.nav-links .nav-back { border: 1px solid var(--line); background: #fff; }
+@media (max-width: 980px) { .nav-links a:not(.nav-dark):not(.nav-back) { display: none; } }
+
+/* ── 【浅色特效 02】首屏 ─────────────────────────────────────── */
+.hero { position: relative; height: 100vh; min-height: 640px; display: grid; place-items: center; overflow: hidden; }
+#lightHero3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-veil {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.15), rgba(246, 248, 253, 0.85) 80%),
+              linear-gradient(transparent 78%, var(--bg));
+}
+.hud {
+  position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px;
+  border-radius: 14px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px); box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+  font: 11px/1.45 var(--mono); color: var(--muted);
+}
+.hud b { color: var(--indigo); }
+.hud .ok { color: var(--ok); }
+.hud-tl { top: 96px; left: 28px; }
+.hud-tr { top: 96px; right: 28px; text-align: right; }
+@media (max-width: 760px) { .hud { display: none; } }
+
+.hero-content { position: relative; z-index: 2; text-align: center; padding: 0 20px; pointer-events: none; }
+.hero-content a { pointer-events: auto; }
+.pill-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82); border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 20px -8px rgba(79, 70, 229, 0.25); font: 600 12px var(--mono); color: var(--ink-2);
+}
+.pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.pulse::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ok);
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+
+.hero-title {
+  margin: 22px 0 14px; font: 700 clamp(52px, 10vw, 128px)/0.98 var(--display); letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.hero-title .grad {
+  background: linear-gradient(110deg, var(--indigo), var(--cyan), var(--rose));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.typed { margin: 0 0 32px; font: 400 clamp(15px, 2vw, 19px) var(--mono); color: var(--ink-2); min-height: 1.6em; }
+.caret { color: var(--indigo); animation: blink 0.9s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.hero-cta { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.btn-prism {
+  position: relative; display: inline-block; padding: 2px; border-radius: 14px;
+  background: conic-gradient(from var(--angle), #4f46e5, #06b6d4, #ec4899, #4f46e5);
+  animation: rotate-angle 4s linear infinite; box-shadow: 0 12px 28px -10px rgba(79, 70, 229, 0.45);
+}
+.btn-prism span {
+  display: block; padding: 13px 26px; border-radius: 12px; background: #fff;
+  font: 600 14px var(--sans); color: var(--ink); transition: background 0.2s, color 0.2s;
+}
+.btn-prism:hover span { background: transparent; color: #fff; }
+@keyframes rotate-angle { to { --angle: 360deg; } }
+.btn-glass {
+  display: inline-block; padding: 14px 24px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(15, 23, 42, 0.12);
+  font: 600 14px var(--sans); color: var(--ink-2); backdrop-filter: blur(10px); transition: all 0.2s;
+}
+.btn-glass:hover { background: #fff; border-color: rgba(79, 70, 229, 0.4); color: var(--indigo); }
+
+/* ── 【浅色特效 03】双向跑马灯 ───────────────────────────────── */
+.marquee-wrap { padding: 48px 0; overflow: hidden; }
+.marquee { overflow: hidden; white-space: nowrap; padding: 14px 0; }
+.marquee > div { display: inline-flex; gap: 36px; animation: marquee 28s linear infinite; }
+.marquee span { font: 700 clamp(26px, 4vw, 48px)/1 var(--display); letter-spacing: 0.03em; }
+.m1 {
+  transform: rotate(-2deg);
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.1), rgba(6, 182, 212, 0.14), rgba(236, 72, 153, 0.1));
+  border-block: 1px solid rgba(79, 70, 229, 0.18); color: var(--indigo);
+}
+.m2 { transform: rotate(1.5deg) translateY(-6px); background: rgba(255, 255, 255, 0.78); border-block: 1px solid var(--line); }
+.m2 span { color: transparent; -webkit-text-stroke: 1.4px rgba(15, 23, 42, 0.35); }
+.m2 > div { animation-direction: reverse; animation-duration: 34s; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ── 通用区块 ──────────────────────────────────────────────── */
+.section { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 100px 0; }
+.section-head { max-width: 640px; margin-bottom: 48px; }
+.kicker { font: 600 12px var(--mono); color: var(--indigo); letter-spacing: 0.18em; }
+.section h2, .silk-card h2 {
+  margin: 12px 0 14px; font: 700 clamp(30px, 4.5vw, 50px)/1.12 var(--display); letter-spacing: -0.025em; color: var(--ink);
+}
+.section p, .silk-card p { margin: 0; font-size: 16px; line-height: 1.75; color: var(--muted); }
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ── 【浅色特效 04】环形指标 ─────────────────────────────────── */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.metric {
+  --mc: var(--indigo); position: relative; aspect-ratio: 1; display: grid; place-items: center;
+  border-radius: 24px; background: var(--card); border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 16px 40px -18px rgba(15, 23, 42, 0.14); backdrop-filter: blur(16px);
+}
+.metric svg { position: absolute; width: 76%; height: 76%; transform: rotate(-90deg); }
+.metric circle { fill: none; stroke-width: 5; }
+.metric .track { stroke: rgba(15, 23, 42, 0.06); }
+.metric .bar {
+  stroke: var(--mc); stroke-linecap: round; stroke-dasharray: 326.7; stroke-dashoffset: 326.7;
+  transition: stroke-dashoffset 1.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.metric-val { text-align: center; }
+.metric-val b { display: block; font: 700 clamp(26px, 3vw, 38px) var(--display); color: var(--ink); }
+.metric-val span { font-size: 13px; color: var(--muted); }
+
+/* ── 【浅色特效 05】珠光丝绸流场 ─────────────────────────────── */
+.silk { position: relative; height: 78vh; min-height: 500px; overflow: hidden; display: grid; place-items: center; }
+#lightSilkCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.silk::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(var(--bg), transparent 18%, transparent 82%, var(--bg));
+}
+.silk-card {
+  position: relative; z-index: 2; max-width: 620px; margin: 0 20px; padding: 36px 40px; border-radius: 26px;
+  text-align: center; background: rgba(255, 255, 255, 0.68); border: 1px solid rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(18px); box-shadow: 0 24px 60px -20px rgba(79, 70, 229, 0.22);
+}
+
+/* ── 【浅色特效 06】瓷白地球 ─────────────────────────────────── */
+.split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+.spec { list-style: none; padding: 0; margin: 28px 0 0; display: flex; gap: 32px; }
+.spec b { display: block; font: 700 28px var(--display); color: var(--indigo); }
+.spec span { font-size: 12px; color: var(--muted); }
+.globe-wrap {
+  position: relative; aspect-ratio: 1; border-radius: 28px;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #edf2ff 68%, #e2e8f0);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 28px 70px -24px rgba(79, 70, 229, 0.25);
+}
+#lightGlobeCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+#lightGlobeCanvas:active { cursor: grabbing; }
+.globe-orbit {
+  position: absolute; inset: 6%; border-radius: 50%; border: 1px dashed rgba(79, 70, 229, 0.25);
+  animation: spin 36s linear infinite; pointer-events: none;
+}
+.globe-orbit::before {
+  content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px rgba(236, 72, 153, 0.6);
+}
+
+/* ── 【浅色特效 07】镜面折射卡片 ─────────────────────────────── */
+.glass-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; perspective: 1200px; }
+.glass-card { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; --gc: var(--indigo); }
+.gc-inner {
+  position: relative; height: 280px; padding: 26px; border-radius: 24px; overflow: hidden;
+  display: flex; flex-direction: column; transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.16s ease-out, box-shadow 0.25s;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(248, 250, 252, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 36px -16px rgba(15, 23, 42, 0.12);
+}
+.glass-card:hover .gc-inner {
+  box-shadow: 0 28px 60px -22px color-mix(in srgb, var(--gc) 40%, rgba(15, 23, 42, 0.2));
+}
+.gc-inner::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  background: radial-gradient(280px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.95), color-mix(in srgb, var(--gc) 14%, transparent) 45%, transparent 70%);
+}
+.glass-card:hover .gc-inner::before { opacity: 1; }
+.gc-badge {
+  align-self: flex-start; font: 600 11px var(--mono); color: var(--gc);
+  padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--gc) 11%, #fff);
+  transform: translateZ(24px);
+}
+.glass-card h3 { margin: auto 0 10px; font-size: 22px; color: var(--ink); transform: translateZ(34px); }
+.glass-card p { font-size: 14px; line-height: 1.65; color: var(--muted); transform: translateZ(20px); }
+.gc-foot {
+  display: flex; justify-content: space-between; margin-top: 18px; padding-top: 12px;
+  border-top: 1px solid var(--line); font: 600 12px var(--mono); color: var(--muted);
+}
+.gc-foot span:last-child { color: var(--ok); }
+
+/* ── 【浅色特效 08】粒子形态变换 ─────────────────────────────── */
+.morph-stage {
+  position: relative; height: 420px; border-radius: 26px; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #ffffff, #eef2ff 75%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 24px 60px -24px rgba(79, 70, 229, 0.22);
+}
+#lightMorphCanvas { width: 100%; height: 100%; display: block; }
+.morph-controls {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: flex; gap: 6px; padding: 5px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); backdrop-filter: blur(12px);
+}
+.morph-controls button {
+  border: 0; background: transparent; color: var(--muted); font: 600 12px var(--mono);
+  padding: 7px 14px; border-radius: 999px; transition: all 0.18s; white-space: nowrap;
+}
+.morph-controls button.active { background: var(--indigo); color: #fff; box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.5); }
+
+/* ── 【浅色特效 09】浅色交互实验室 ───────────────────────────── */
+.lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+@media (max-width: 960px) { .lab-grid { grid-template-columns: 1fr; } }
+.lab-card {
+  height: 330px; display: flex; flex-direction: column; border-radius: 24px; overflow: hidden;
+  background: var(--card); border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 16px 40px -20px rgba(15, 23, 42, 0.14); backdrop-filter: blur(16px);
+}
+.lab-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+  font: 600 12px var(--mono); color: var(--ink-2); border-bottom: 1px solid var(--line);
+}
+.lab-head b { color: var(--indigo); }
+.lab-card canvas { flex: 1; width: 100%; min-height: 0; display: block; }
+.lab-telemetry #sparkCanvas { flex: none; height: 110px; }
+.light-term {
+  flex: 1; margin: 0 12px 12px; padding: 12px; border-radius: 14px; overflow: hidden;
+  background: #ffffff; border: 1px solid var(--line);
+  font: 11.5px/1.6 var(--mono); color: var(--ink-2); white-space: pre-wrap;
+}
+
+.foot {
+  width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 40px;
+  border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px; font: 13px var(--mono); color: var(--muted);
+}
+.foot-links { display: flex; gap: 18px; }
+.foot-links a:hover { color: var(--indigo); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+}

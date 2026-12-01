@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PRISM // AI — 浅色高定科技特效样板页</title>
+  <!--
+    ════════════════════════════════════════════════════════════════
+     PRISM // AI 浅色高定科技特效样板页（瓷白磨砂 + 棱镜虹彩风格）
+     ────────────────────────────────────────────────────────────────
+     文件结构：
+       index.html        页面结构（按 【浅色特效 NN】 标注）
+       light.css         浅色玻璃拟态与棱镜动效样式
+       hero3d-light.js   WebGL 3D 棱镜水晶核心（Three.js + 2D 降级）
+       light.js          GLSL 丝绸流场 / 瓷白地球 / 粒子形态 / 交互实验
+    ════════════════════════════════════════════════════════════════
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="light.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 【浅色特效 01】柔光环绕光标 & 顶部滚动进度条 -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+  <nav class="nav">
+    <a class="nav-brand" href="#top"><span class="prism-gem"></span>PRISM<em>//AI</em></a>
+    <div class="nav-links">
+      <a href="#core" data-magnetic>指标</a>
+      <a href="#silk" data-magnetic>丝绸流场</a>
+      <a href="#globe" data-magnetic>瓷白地球</a>
+      <a href="#cards" data-magnetic>折射卡片</a>
+      <a href="#morph" data-magnetic>粒子形态</a>
+      <a href="#light-lab" data-magnetic>交互实验</a>
+      <a class="nav-dark" href="/showcase/" data-magnetic>☾ 深色样板</a>
+      <a class="nav-back" href="/" data-magnetic>← 返回导航</a>
+    </div>
+  </nav>
+
+  <!-- 【浅色特效 02】首屏：WebGL 3D 棱镜水晶核心 + 磨砂 HUD + 打字机 -->
+  <header class="hero" id="top">
+    <canvas id="lightHero3d"></canvas>
+    <div class="hero-veil" aria-hidden="true"></div>
+
+    <div class="hud hud-tl"><span>CLUSTER.STATE</span><b class="ok">● OPTIMAL</b><span id="hudClock">--:--:--</span></div>
+    <div class="hud hud-tr"><span>PRISM.INDEX</span><b id="hudNodes">1,440 NODES</b><span id="hudFps">FPS --</span></div>
+
+    <div class="hero-content">
+      <div class="pill-badge"><span class="pulse"></span>DAYLIGHT TECH · 浅色高定科技样板</div>
+      <h1 class="hero-title">PRISM <span class="grad">// AI</span></h1>
+      <p class="typed"><span id="typed"></span><span class="caret">|</span></p>
+      <div class="hero-cta">
+        <a class="btn-prism" href="#globe" data-magnetic><span>体验瓷白 3D 地球</span></a>
+        <a class="btn-glass" href="#light-lab" data-magnetic>进入交互实验室 →</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 【浅色特效 03】浅色磨砂双向跑马灯 -->
+  <section class="marquee-wrap" aria-hidden="true">
+    <div class="marquee m1"><div>
+      <span>VISIONOS GLASS</span><span>✦</span><span>IRIDESCENT SHADER</span><span>✦</span><span>PORCELAIN GLOBE</span><span>✦</span><span>60 FPS MOTION</span><span>✦</span>
+      <span>VISIONOS GLASS</span><span>✦</span><span>IRIDESCENT SHADER</span><span>✦</span><span>PORCELAIN GLOBE</span><span>✦</span><span>60 FPS MOTION</span><span>✦</span>
+    </div></div>
+    <div class="marquee m2"><div>
+      <span>浅色玻璃拟态</span><span>◇</span><span>棱镜色散流场</span><span>◇</span><span>瓷白算力网络</span><span>◇</span><span>零依赖动效</span><span>◇</span>
+      <span>浅色玻璃拟态</span><span>◇</span><span>棱镜色散流场</span><span>◇</span><span>瓷白算力网络</span><span>◇</span><span>零依赖动效</span><span>◇</span>
+    </div></div>
+  </section>
+
+  <!-- 【浅色特效 04】渐变环形仪表 + 数字滚动 -->
+  <section class="section" id="core">
+    <div class="section-head reveal">
+      <span class="kicker">// 01 · DAYLIGHT TELEMETRY</span>
+      <h2 data-scramble>清新实时系统指标</h2>
+      <p>高对比度浅色磨砂卡片配合渐变 SVG 圆环进度，进入视口时平滑计分。</p>
+    </div>
+    <div class="metrics">
+      <div class="metric reveal" data-value="99.4" data-suffix="%" data-decimals="1" data-pct="0.994" style="--mc:#4f46e5">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg>
+        <div class="metric-val"><b>0</b><span>服务可用率</span></div>
+      </div>
+      <div class="metric reveal" data-value="18600" data-suffix="" data-pct="0.82" style="--mc:#0891b2">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg>
+        <div class="metric-val"><b>0</b><span>日调用次数</span></div>
+      </div>
+      <div class="metric reveal" data-value="190" data-suffix="ms" data-pct="0.72" style="--mc:#ec4899">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg>
+        <div class="metric-val"><b>0</b><span>P95 响应延迟</span></div>
+      </div>
+      <div class="metric reveal" data-value="5.2" data-suffix="x" data-decimals="1" data-pct="0.94" style="--mc:#7c3aed">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg>
+        <div class="metric-val"><b>0</b><span>研发提效倍率</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 【浅色特效 05】WebGL GLSL 珠光丝绸流场 -->
+  <section class="silk" id="silk">
+    <canvas id="lightSilkCanvas"></canvas>
+    <div class="silk-card reveal">
+      <span class="kicker">// 02 · IRIDESCENT SILK SHADER</span>
+      <h2 data-scramble>珠光丝绸流体场</h2>
+      <p>原生 WebGL 片元着色器实现的浅色域扭曲丝绸光影，移动鼠标即可搅动空气波纹。</p>
+    </div>
+  </section>
+
+  <!-- 【浅色特效 06】瓷白 3D 点阵地球 + 飞线 -->
+  <section class="section split" id="globe">
+    <div class="split-text reveal">
+      <span class="kicker">// 03 · PORCELAIN 3D GLOBE</span>
+      <h2 data-scramble>瓷白算力地球</h2>
+      <p>专为浅色主题调校的 1,200 点斐波那契球体，配靛蓝与青色大圆弧飞线、光子脉冲及拖拽惯性旋转。</p>
+      <ul class="spec">
+        <li><b>1,200</b><span>球面节点</span></li>
+        <li><b>16</b><span>并行飞线</span></li>
+        <li><b>60</b><span>FPS</span></li>
+      </ul>
+    </div>
+    <div class="globe-wrap reveal">
+      <canvas id="lightGlobeCanvas"></canvas>
+      <div class="globe-orbit"></div>
+    </div>
+  </section>
+
+  <!-- 【浅色特效 07】VisionOS 镜面折射 3D 倾斜卡片 -->
+  <section class="section" id="cards">
+    <div class="section-head reveal">
+      <span class="kicker">// 04 · SPECULAR GLASS CARDS</span>
+      <h2 data-scramble>光学镜面折射卡片</h2>
+      <p>鼠标悬浮触发 3D 视差倾斜、高光镜面反射与棱镜彩虹边缘光晕。</p>
+    </div>
+    <div class="glass-grid">
+      <article class="glass-card reveal" style="--gc:#4f46e5">
+        <div class="gc-inner">
+          <span class="gc-badge">CAP-01 · 多模态</span>
+          <h3>文档智能解析</h3>
+          <p>高精度版面还原与跨页表格抽取，秒级构建企业 RAG 语料库。</p>
+          <div class="gc-foot"><span>精度 99.1%</span><span>● 在线</span></div>
+        </div>
+      </article>
+      <article class="glass-card reveal" style="--gc:#0891b2">
+        <div class="gc-inner">
+          <span class="gc-badge">CAP-02 · 协同</span>
+          <h3>多智能体工作流</h3>
+          <p>可视化编排规划、检索、审核节点，复杂长任务自动闭环。</p>
+          <div class="gc-foot"><span>并发 64</span><span>● 在线</span></div>
+        </div>
+      </article>
+      <article class="glass-card reveal" style="--gc:#ec4899">
+        <div class="gc-inner">
+          <span class="gc-badge">CAP-03 · 研发</span>
+          <h3>自动单测与评审</h3>
+          <p>自动扫描 PR 风险点并生成可运行用例，研发返工率降低 42%。</p>
+          <div class="gc-foot"><span>覆盖率 88%</span><span>● 在线</span></div>
+        </div>
+      </article>
+      <article class="glass-card reveal" style="--gc:#7c3aed">
+        <div class="gc-inner">
+          <span class="gc-badge">CAP-04 · 数据</span>
+          <h3>自然语言问数</h3>
+          <p>业务口语直出 SQL 与可交互图表，日报、周报定时自动推送。</p>
+          <div class="gc-foot"><span>QPS 1.8K</span><span>● 在线</span></div>
+        </div>
+      </article>
+      <article class="glass-card reveal" style="--gc:#059669">
+        <div class="gc-inner">
+          <span class="gc-badge">CAP-05 · 安全</span>
+          <h3>内网合规脱敏</h3>
+          <p>实时识别敏感实体与密钥片段，保障离线与内网调用合规。</p>
+          <div class="gc-foot"><span>零泄露</span><span>● 在线</span></div>
+        </div>
+      </article>
+      <article class="glass-card reveal" style="--gc:#ea580c">
+        <div class="gc-inner">
+          <span class="gc-badge">CAP-06 · 语音</span>
+          <h3>会议实时纪要</h3>
+          <p>声纹区分发言人、自动提炼决策与待办，会后 10 秒出稿。</p>
+          <div class="gc-foot"><span>准确率 95%</span><span>● 在线</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 【浅色特效 08】浅色 3D 粒子形态变换 -->
+  <section class="section" id="morph">
+    <div class="section-head reveal">
+      <span class="kicker">// 05 · LIGHT PARTICLE MORPHING</span>
+      <h2 data-scramble>浅色粒子形态跃迁</h2>
+      <p>1,400 颗靛青与玫瑰粉粒子在 PRISM、3D 球体、正弦波浪与星环之间流畅切换。</p>
+    </div>
+    <div class="morph-stage reveal">
+      <canvas id="lightMorphCanvas"></canvas>
+      <div class="morph-controls" role="group" aria-label="浅色粒子形态">
+        <button type="button" class="active" data-shape="prism">PRISM</button>
+        <button type="button" data-shape="sphere">3D 球体</button>
+        <button type="button" data-shape="wave">波浪曲面</button>
+        <button type="button" data-shape="ring">星环矩阵</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 【浅色特效 09】浅色交互实验室 Bento -->
+  <section class="section" id="light-lab">
+    <div class="section-head reveal">
+      <span class="kicker">// 06 · DAYLIGHT INTERACTIVE LAB</span>
+      <h2 data-scramble>浅色交互实验室</h2>
+      <p>磁力波点矩阵、可点击推理工作流拓扑、以及实时推理延迟曲线与终端日志。</p>
+    </div>
+    <div class="lab-grid">
+      <div class="lab-card reveal">
+        <div class="lab-head"><span>磁力波点矩阵</span><b>HOVER / CLICK</b></div>
+        <canvas id="dotGridCanvas"></canvas>
+      </div>
+      <div class="lab-card reveal">
+        <div class="lab-head"><span>智能体推理流</span><b>点击节点触发</b></div>
+        <canvas id="lightFlowCanvas"></canvas>
+      </div>
+      <div class="lab-card lab-telemetry reveal">
+        <div class="lab-head"><span>实时吞吐 & 日志</span><b id="sparkVal">182 tok/s</b></div>
+        <canvas id="sparkCanvas"></canvas>
+        <pre class="light-term" id="lightTerm"></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>PRISM // AI · 浅色高定科技特效样板页</span>
+    <div class="foot-links">
+      <a href="/showcase/">查看深色样板页</a>
+      <a href="/">返回 AI 提效导航</a>
+    </div>
+  </footer>
+
+  <script src="light.js"></script>
+  <script type="module" src="hero3d-light.js"></script>
+</body>
+</html>

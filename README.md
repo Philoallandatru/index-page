@@ -1,13 +1,13 @@
 # AI 提效项目导航
 
-用于集中展示各团队部署在不同机器上的 AI 提效项目入口，支持浅色玻璃拟态主导航、公开实时滚动更新看板、管理员后台维护以及独立 API Key 推送更新。同时内置一个硬核黑科技特效样板页（`/showcase/`），方便各团队模仿复用。
+用于集中展示各团队部署在不同机器上的 AI 提效项目入口，支持浅色玻璃拟态主导航、公开实时滚动更新看板、管理员后台维护以及独立 API Key 推送更新。同时内置深/浅色黑科技特效样板页与案例项目主页；**所有 Web 字体与 Three.js 3D 依赖已全部本地化打包在 `public/vendor/` 下，支持完全离线内网开箱运行**。
 
 ## 快速开始
 
-环境要求：**Node.js >= 22.13**（使用内置 `node:sqlite`，无需额外编译原生依赖）。
+环境要求：**Node.js >= 22.13**（后端仅使用内置 `node:http` / `node:sqlite` 等标准库，**零第三方 npm 依赖**；前端字体与 Three.js 已全部打包在 `public/vendor/`）。
 
 ```bash
-npm install
+npm install        # 离线环境可直接 npm install --offline（或跳过直接 npm start）
 npm start
 ```
 

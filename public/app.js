@@ -19,52 +19,16 @@ const state = {
   filter: 'all',
 };
 
-const STATUS_LABEL = { online: '运行中', beta: '公测', dev: '开发中', offline: '已下线' };
-const TYPE_LABEL = { page: '新页面', feature: '新功能', improve: '优化', fix: '修复', notice: '公告' };
-const HEALTH_LABEL = { up: '可访问', down: '不可达', unknown: '未检测' };
-
-// 线性单色 SVG 图标库（替代系统彩色 Emoji，统一高定质感；自定义字符保留原样降级）
-const SVG_ICONS = {
-  sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M21 5h-4M5 17v4M7 19H3"/>',
-  prism: '<polygon points="12 3 21 18 3 18"/><path d="M12 3v15M7.5 10.5L16.5 10.5"/>',
-  code: '<polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="14" y1="5" x2="10" y2="19"/>',
-  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/>',
-  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 19.5V5.5M8 7h8M8 11h5"/>',
-  flask: '<path d="M9 3h6M10 3v5l-5.2 9.2A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-2.8L14 8V3"/><path d="M7.5 14.5h9"/>',
-  chart: '<line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="12" width="3" height="5" rx="1"/><rect x="11" y="8" width="3" height="9" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/>',
-  scale: '<line x1="12" y1="3" x2="12" y2="20"/><line x1="7" y1="20" x2="17" y2="20"/><line x1="5" y1="7" x2="19" y2="7"/><path d="M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/>',
-  cpu: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
-  zap: '<polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>',
-  layers: '<polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 12.5 12 17.5 21 12.5"/><polyline points="3 17 12 22 21 17"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/>',
-};
-const EMOJI_ICON_MAP = {
-  '🛸': 'sparkles', '💎': 'prism', '🤖': 'code', '📝': 'mic', '📚': 'book',
-  '🧪': 'flask', '📊': 'chart', '⚖️': 'scale', '✨': 'sparkles', '⚙️': 'cpu',
-  '💡': 'zap', '📦': 'layers', '🏢': 'layers', '🚀': 'zap', '🌐': 'globe',
-};
-
-function renderIcon(raw, size = 18) {
-  const key = EMOJI_ICON_MAP[raw] || (SVG_ICONS[raw] ? raw : null);
-  if (!key) return `<span>${esc(raw || '✨')}</span>`;
-  return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${SVG_ICONS[key]}</svg>`;
-}
-
-// ---------- 工具 ----------
-const esc = (s) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-// 只允许 http(s) 与站内路径，防止 javascript: 链接
-const safeUrl = (u) => (/^(https?:\/\/|\/(?!\/))/i.test(u || '') ? u : '#');
-
-function timeAgo(iso) {
-  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
-  if (diff < 60) return '刚刚';
-  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
-  if (diff < 86400 * 30) return `${Math.floor(diff / 86400)} 天前`;
-  return new Date(iso).toLocaleDateString('zh-CN');
-}
-const fullTime = (iso) => new Date(iso).toLocaleString('zh-CN', { hour12: false });
+const {
+  STATUS_LABEL,
+  TYPE_LABEL,
+  HEALTH_LABEL,
+  renderIcon,
+  esc,
+  safeUrl,
+  timeAgo,
+  fullTime,
+} = window.CardRenderer;
 
 async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(path, {
@@ -286,66 +250,8 @@ function filteredProjects() {
   return list;
 }
 
-function boardHtml(p) {
-  const ups = p.updates;
-  if (!ups.length) return `<div class="board-empty">暂无更新</div>`;
-  const row = (u) => {
-    const title = u.link
-      ? `<a href="${esc(safeUrl(u.link))}" target="_blank" rel="noopener" title="${esc(u.title)}">${esc(u.title)}</a>`
-      : `<span class="t" title="${esc(u.content || u.title)}">${esc(u.title)}</span>`;
-    return `<li class="board-item"><span class="type">${TYPE_LABEL[u.type] || esc(u.type)}</span>${title}<time title="${fullTime(u.createdAt)}">${timeAgo(u.createdAt)}</time></li>`;
-  };
-  const items = ups.map(row).join('');
-  const canStep = ups.length > 2;
-  const tail = canStep ? ups.slice(0, 2).map(row).join('') : '';
-  return `<div class="board-viewport"><ul class="board-track"${canStep ? ` data-step-count="${ups.length}"` : ''} style="list-style:none; margin:0; padding:0">${items}${tail}</ul></div>`;
-}
-
 function cardHtml(p, i, { featured = false } = {}) {
-  const admin = state.admin
-    ? `<div class="card-admin">
-        <button class="icon-btn" data-action="edit" title="编辑">✎</button>
-        <button class="icon-btn" data-action="manage-updates" title="管理更新">☰</button>
-        <button class="icon-btn" data-action="api-key" title="推送密钥">⚿</button>
-        <button class="icon-btn danger" data-action="delete" title="删除">🗑</button>
-      </div>`
-    : '';
-  const meta = [p.team, p.owner].filter(Boolean).map(esc).join(' · ') || '&nbsp;';
-  const links = p.links
-    .map((l) => `<a class="btn btn-ghost btn-sm card-link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)}</a>`)
-    .join('');
-  const hs = p.health?.status || 'unknown';
-  const hTitle = p.health?.checkedAt ? `最近检测：${fullTime(p.health.checkedAt)}` : '尚未检测';
-  return `
-  <article class="card ${esc(p.status)}${featured ? ' card-featured' : ''}" data-id="${p.id}" style="animation-delay:${Math.min(i * 40, 320)}ms">
-    <div class="card-glow" aria-hidden="true"></div>
-    ${admin}
-    ${featured ? `<div class="featured-kicker"><span>FEATURED</span><i>·</i><span>${esc(p.team || '精选项目')}</span></div>` : ''}
-    <div class="card-head">
-      <div class="card-icon">${renderIcon(p.icon, featured ? 22 : 19)}</div>
-      <div class="card-title">
-        <h3>${esc(p.name)}${p.pinned && !featured ? '<span class="pin">置顶</span>' : ''}</h3>
-        <div class="card-meta">${meta}</div>
-      </div>
-      <span class="badge ${esc(p.status)}">${STATUS_LABEL[p.status] || esc(p.status)}</span>
-    </div>
-    <p class="card-desc" title="${esc(p.description)}">${esc(p.description) || '<span class="muted">暂无简介</span>'}</p>
-    ${p.tags.length ? `<div class="tags">${p.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
-    <div class="board">
-      <div class="board-head">
-        <span class="left">${p.updates.length ? '<span class="live-dot"></span>' : ''}最近更新 · ${p.updates.length}</span>
-        <button data-action="timeline">全部 →</button>
-      </div>
-      ${boardHtml(p)}
-    </div>
-    <div class="card-foot">
-      <div class="card-actions">
-        <a class="btn btn-primary btn-sm" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">进入项目 ↗</a>
-        ${links}
-      </div>
-      <span class="health ${esc(hs)}" title="${esc(hTitle)}"><i></i>${HEALTH_LABEL[hs] || hs}</span>
-    </div>
-  </article>`;
+  return window.CardRenderer.renderCard(p, i, { featured, isAdmin: Boolean(state.admin) });
 }
 
 let boardTimers = [];
@@ -356,18 +262,25 @@ function startSteppedBoards() {
 
   $$('.board-track[data-step-count]').forEach((track, idx) => {
     const count = Number(track.dataset.stepCount);
-    if (!count || count <= 2) return;
+    const visibleRows = Number(track.dataset.visibleRows) || 2;
+    if (!count || count <= visibleRows) return;
     const viewport = track.closest('.board-viewport');
     let step = 0;
-    const ROW_H = 36;
+
+    const getRowHeight = () => {
+      const firstItem = track.querySelector('.board-item');
+      const h = firstItem ? firstItem.getBoundingClientRect().height : 0;
+      return h > 0 ? h : 36;
+    };
 
     const scheduleNext = (delay) => {
       const id = setTimeout(() => {
         if (!document.body.contains(track)) return;
         if (!document.hidden && !(viewport && viewport.matches(':hover'))) {
           step++;
+          const rowH = getRowHeight();
           track.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
-          track.style.transform = `translateY(-${step * ROW_H}px)`;
+          track.style.transform = `translateY(-${step * rowH}px)`;
           if (step >= count) {
             const resetId = setTimeout(() => {
               track.style.transition = 'none';
@@ -561,53 +474,20 @@ $('#loginForm').addEventListener('submit', async (e) => {
   }
 });
 
-// ---------- 新增 / 编辑项目 ----------
-let editingId = null;
+// ---------- 新增 / 编辑项目（调用共享 CardEditor 工作室） ----------
 function openProjectForm(p) {
-  editingId = p ? p.id : null;
-  const d = openDialog('projectDialog');
-  const f = $('#projectForm');
-  f.reset();
-  f.teamId.innerHTML = '<option value="">未分类（独立显示）</option>' +
-    state.teams.map((t) => `<option value="${t.id}">${esc(t.icon)} ${esc(t.name)}</option>`).join('');
-  $('[data-title]', d).textContent = p ? `编辑「${p.name}」` : '新增项目';
-  if (p) {
-    for (const k of ['name', 'icon', 'url', 'description', 'team', 'owner', 'status', 'contact', 'sortOrder']) f[k].value = p[k] ?? '';
-    f.teamId.value = p.teamId ? String(p.teamId) : '';
-    f.color.value = p.color;
-    f.tags.value = p.tags.join(', ');
-    f.links.value = p.links.map((l) => `${l.label}|${l.url}`).join('\n');
-    f.pinned.checked = p.pinned;
-  } else if (state.activeTeam) {
-    f.teamId.value = String(state.activeTeam.id);
-    f.team.value = state.activeTeam.name;
-  }
-  f.name.focus();
+  window.CardEditor.open({
+    project: p,
+    teams: state.teams,
+    defaultTeam: !p ? state.activeTeam : null,
+    onSave: async (body) => {
+      if (p) await api(`/api/projects/${p.id}`, { method: 'PUT', body });
+      else await api('/api/projects', { method: 'POST', body });
+      toast(p ? '已保存' : '项目已添加');
+      await loadAll();
+    },
+  });
 }
-$('#projectForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const f = e.target;
-  const body = {
-    teamId: f.teamId.value ? Number(f.teamId.value) : null,
-    name: f.name.value, icon: f.icon.value, url: f.url.value, description: f.description.value,
-    team: f.team.value, owner: f.owner.value, status: f.status.value, contact: f.contact.value,
-    color: f.color.value, sortOrder: Number(f.sortOrder.value || 0), pinned: f.pinned.checked,
-    tags: f.tags.value,
-    links: f.links.value.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
-      const i = line.indexOf('|');
-      return i < 0 ? { label: '链接', url: line } : { label: line.slice(0, i).trim(), url: line.slice(i + 1).trim() };
-    }),
-  };
-  try {
-    if (editingId) await api(`/api/projects/${editingId}`, { method: 'PUT', body });
-    else await api('/api/projects', { method: 'POST', body });
-    f.closest('dialog').close();
-    toast(editingId ? '已保存' : '项目已添加');
-    await loadAll();
-  } catch (err) {
-    $('[data-error]', f).textContent = err.message;
-  }
-});
 
 // ---------- 更新时间线（公开查看 / 管理员管理） ----------
 let timelineProject = null;

@@ -2,6 +2,24 @@
 
 const STATUSES = ['online', 'beta', 'dev', 'offline'];
 const UPDATE_TYPES = ['feature', 'page', 'fix', 'improve', 'notice'];
+const CARD_LAYOUTS = ['standard', 'horizontal', 'compact', 'banner'];
+const CARD_SURFACES = ['glass', 'tinted', 'accent-top', 'accent-left', 'dark'];
+const CARD_ACCENT_MODES = ['brand', 'custom'];
+const DEFAULT_CARD_CONFIG = Object.freeze({
+  layout: 'standard',
+  span: '1',
+  surface: 'glass',
+  accentMode: 'brand',
+  badgeText: '',
+  ctaText: '',
+  descLines: 2,
+  boardRows: 2,
+  showBoard: true,
+  showTags: true,
+  showHealth: true,
+  showMeta: true,
+  openInNewTab: true,
+});
 
 function bad(message) {
   return Object.assign(new Error(message), { status: 400 });
@@ -71,6 +89,49 @@ function teamInput(body = {}) {
   };
 }
 
+function cardConfigInput(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw bad('卡片定制配置必须是对象');
+  }
+  const layout = raw.layout ?? DEFAULT_CARD_CONFIG.layout;
+  if (!CARD_LAYOUTS.includes(layout)) throw bad(`卡片排版必须是 ${CARD_LAYOUTS.join('/')}`);
+
+  const span = String(raw.span ?? DEFAULT_CARD_CONFIG.span);
+  if (span !== '1' && span !== '2') throw bad('卡片宽度必须是 1 或 2');
+
+  const surface = raw.surface ?? DEFAULT_CARD_CONFIG.surface;
+  if (!CARD_SURFACES.includes(surface)) throw bad(`卡片视觉风格必须是 ${CARD_SURFACES.join('/')}`);
+
+  const accentMode = raw.accentMode ?? DEFAULT_CARD_CONFIG.accentMode;
+  if (!CARD_ACCENT_MODES.includes(accentMode)) throw bad(`主题色模式必须是 ${CARD_ACCENT_MODES.join('/')}`);
+
+  const descLines = Number(raw.descLines ?? DEFAULT_CARD_CONFIG.descLines);
+  if (!Number.isInteger(descLines) || descLines < 1 || descLines > 4) {
+    throw bad('简介显示行数必须是 1-4 的整数');
+  }
+
+  const boardRows = Number(raw.boardRows ?? DEFAULT_CARD_CONFIG.boardRows);
+  if (!Number.isInteger(boardRows) || boardRows < 1 || boardRows > 3) {
+    throw bad('滚动看板显示行数必须是 1-3 的整数');
+  }
+
+  return {
+    layout,
+    span,
+    surface,
+    accentMode,
+    badgeText: str(raw.badgeText, '角标文字', { max: 12 }),
+    ctaText: str(raw.ctaText, '按钮文字', { max: 16 }),
+    descLines,
+    boardRows,
+    showBoard: raw.showBoard === undefined ? DEFAULT_CARD_CONFIG.showBoard : Boolean(raw.showBoard),
+    showTags: raw.showTags === undefined ? DEFAULT_CARD_CONFIG.showTags : Boolean(raw.showTags),
+    showHealth: raw.showHealth === undefined ? DEFAULT_CARD_CONFIG.showHealth : Boolean(raw.showHealth),
+    showMeta: raw.showMeta === undefined ? DEFAULT_CARD_CONFIG.showMeta : Boolean(raw.showMeta),
+    openInNewTab: raw.openInNewTab === undefined ? DEFAULT_CARD_CONFIG.openInNewTab : Boolean(raw.openInNewTab),
+  };
+}
+
 function projectInput(body = {}) {
   const status = body.status || 'online';
   if (!STATUSES.includes(status)) throw bad(`状态必须是 ${STATUSES.join('/')}`);
@@ -98,6 +159,7 @@ function projectInput(body = {}) {
     color,
     sortOrder,
     pinned: Boolean(body.pinned),
+    cardConfig: body.cardConfig === undefined ? undefined : cardConfigInput(body.cardConfig),
   };
 }
 
@@ -119,4 +181,16 @@ function updateInput(body = {}) {
   };
 }
 
-module.exports = { STATUSES, UPDATE_TYPES, teamInput, projectInput, updateInput, str };
+module.exports = {
+  STATUSES,
+  UPDATE_TYPES,
+  CARD_LAYOUTS,
+  CARD_SURFACES,
+  CARD_ACCENT_MODES,
+  DEFAULT_CARD_CONFIG,
+  teamInput,
+  projectInput,
+  cardConfigInput,
+  updateInput,
+  str,
+};

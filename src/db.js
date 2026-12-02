@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS projects (
   color             TEXT NOT NULL DEFAULT '#6366f1',
   sort_order        INTEGER NOT NULL DEFAULT 0,
   pinned            INTEGER NOT NULL DEFAULT 0,
+  card_config       TEXT NOT NULL DEFAULT '{}',
   api_key_hash      TEXT UNIQUE,
   api_key_prefix    TEXT,
   health_status     TEXT NOT NULL DEFAULT 'unknown',
@@ -79,10 +80,13 @@ CREATE INDEX IF NOT EXISTS idx_updates_project_time ON updates(project_id, creat
 CREATE INDEX IF NOT EXISTS idx_updates_time ON updates(created_at DESC);
 `);
 
-// 兼容已存在旧版 projects 表的数据库：安全补齐 team_id 字段与索引
+// 兼容已存在旧版 projects 表的数据库：安全补齐 team_id / card_config 字段与索引
 const projectCols = db.prepare('PRAGMA table_info(projects)').all();
 if (!projectCols.some((c) => c.name === 'team_id')) {
   db.exec('ALTER TABLE projects ADD COLUMN team_id INTEGER REFERENCES teams(id) ON DELETE SET NULL;');
+}
+if (!projectCols.some((c) => c.name === 'card_config')) {
+  db.exec("ALTER TABLE projects ADD COLUMN card_config TEXT NOT NULL DEFAULT '{}';");
 }
 db.exec('CREATE INDEX IF NOT EXISTS idx_projects_team_id ON projects(team_id);');
 

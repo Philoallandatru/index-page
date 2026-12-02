@@ -1,12 +1,12 @@
 'use strict';
 const path = require('path');
 const crypto = require('crypto');
-const express = require('express');
+const express = require('./src/http-app');
 const db = require('./src/db');
 const auth = require('./src/auth');
 const health = require('./src/health');
 const { seedIfEmpty } = require('./src/seed');
-const { teamInput, projectInput, updateInput } = require('./src/validate');
+const { teamInput, projectInput, updateInput, DEFAULT_CARD_CONFIG } = require('./src/validate');
 
 const PORT = Number(process.env.PORT) || 3000;
 const UPDATES_PER_PROJECT = Number(process.env.UPDATES_PER_PROJECT) || 20; // 每个看板最多展示条数
@@ -55,6 +55,16 @@ function serializeUpdate(u) {
   };
 }
 
+function parseCardConfig(rawStr) {
+  try {
+    const parsed = JSON.parse(rawStr || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return { ...DEFAULT_CARD_CONFIG, ...parsed };
+    }
+  } catch {}
+  return { ...DEFAULT_CARD_CONFIG };
+}
+
 function serializeProject(row, { admin = false, updates = [] } = {}) {
   const p = {
     id: row.id,
@@ -73,6 +83,7 @@ function serializeProject(row, { admin = false, updates = [] } = {}) {
     color: row.color,
     sortOrder: row.sort_order,
     pinned: Boolean(row.pinned),
+    cardConfig: parseCardConfig(row.card_config),
     health: { status: row.health_status, checkedAt: row.health_checked_at },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -287,29 +298,31 @@ app.post('/api/projects', auth.requireAdmin, h((req, res) => {
   const p = projectInput(req.body);
   const ref = resolveTeamRef(p.teamId, p.team);
   const now = new Date().toISOString();
+  const cardConfigJson = JSON.stringify(p.cardConfig || DEFAULT_CARD_CONFIG);
   const info = db
     .prepare(
       `INSERT INTO projects (team_id, name, description, url, links, team, owner, contact, tags, status, icon, color,
-                             sort_order, pinned, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                             sort_order, pinned, card_config, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(ref.teamId, p.name, p.description, p.url, JSON.stringify(p.links), ref.teamName, p.owner, p.contact,
-      JSON.stringify(p.tags), p.status, p.icon, p.color, p.sortOrder, p.pinned ? 1 : 0, now, now);
+      JSON.stringify(p.tags), p.status, p.icon, p.color, p.sortOrder, p.pinned ? 1 : 0, cardConfigJson, now, now);
   res.status(201).json({ project: serializeProject(getProjectRow(Number(info.lastInsertRowid)), { admin: true }) });
 }));
 
 app.put('/api/projects/:id', auth.requireAdmin, h((req, res) => {
   const id = idParam(req);
-  getProjectRow(id);
+  const existing = getProjectRow(id);
   const p = projectInput(req.body);
   const ref = resolveTeamRef(p.teamId, p.team);
+  const nextCardConfig = p.cardConfig !== undefined ? JSON.stringify(p.cardConfig) : (existing.card_config || '{}');
   db.prepare(
     `UPDATE projects SET team_id=?, name=?, description=?, url=?, links=?, team=?, owner=?, contact=?, tags=?, status=?,
-            icon=?, color=?, sort_order=?, pinned=?, updated_at=?,
+            icon=?, color=?, sort_order=?, pinned=?, card_config=?, updated_at=?,
             health_status = CASE WHEN url = ? THEN health_status ELSE 'unknown' END
      WHERE id = ?`
   ).run(ref.teamId, p.name, p.description, p.url, JSON.stringify(p.links), ref.teamName, p.owner, p.contact,
-    JSON.stringify(p.tags), p.status, p.icon, p.color, p.sortOrder, p.pinned ? 1 : 0,
+    JSON.stringify(p.tags), p.status, p.icon, p.color, p.sortOrder, p.pinned ? 1 : 0, nextCardConfig,
     new Date().toISOString(), p.url, id);
   res.json({ project: serializeProject(getProjectRow(id), { admin: true }) });
 }));

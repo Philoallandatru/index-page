@@ -120,13 +120,16 @@ function renderProjectsTable() {
         ? `<a class="team-link" href="/team/${esc(p.teamSlug)}" target="_blank">${esc(p.team)} ↗</a>`
         : `<span class="muted">${esc(p.team || '未分类')}</span>`;
       const hs = p.health?.status || 'unknown';
+      const cfgTags = window.CardRenderer.describeConfigBadges(p)
+        .map((label) => `<span class="cfg-tag">${esc(label)}</span>`)
+        .join('');
       return `
       <tr data-pid="${p.id}">
         <td>
           <div class="cell-main">
-            <span class="cell-icon">${esc(p.icon)}</span>
+            <span class="cell-icon">${window.CardRenderer.renderIcon(p.icon, 18)}</span>
             <div>
-              <div class="cell-title">${esc(p.name)}${p.pinned ? '<span class="pin-tag">置顶</span>' : ''}</div>
+              <div class="cell-title">${esc(p.name)}${p.pinned ? '<span class="pin-tag">置顶</span>' : ''}${cfgTags ? `<span class="cfg-tags">${cfgTags}</span>` : ''}</div>
               <div class="cell-sub" title="${esc(p.url)}">${esc(p.url)}</div>
             </div>
           </div>
@@ -142,6 +145,7 @@ function renderProjectsTable() {
         <td class="right">
           <div class="row-actions">
             <button type="button" class="btn btn-ghost btn-xs" data-p-action="edit">编辑</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-p-action="duplicate">复制</button>
             <button type="button" class="btn btn-ghost btn-xs" data-p-action="updates">更新</button>
             <button type="button" class="btn btn-ghost btn-xs" data-p-action="key">密钥</button>
             <button type="button" class="btn btn-danger btn-xs" data-p-action="delete">删除</button>
@@ -252,51 +256,22 @@ $('#projTeamFilter').addEventListener('change', renderProjectsTable);
 $('#projStatusFilter').addEventListener('change', renderProjectsTable);
 $('#newProjectBtn').addEventListener('click', () => openProjectForm(null));
 
-let editingProjectId = null;
-function openProjectForm(p) {
-  editingProjectId = p ? p.id : null;
-  const d = openDialog('projectDialog');
-  const f = $('#projectForm');
-  f.reset();
-  f.teamId.innerHTML =
-    '<option value="">未分类（独立显示）</option>' +
-    state.teams.map((t) => `<option value="${t.id}">${esc(t.icon)} ${esc(t.name)}</option>`).join('');
-  $('[data-title]', d).textContent = p ? `编辑「${p.name}」` : '新增项目卡片';
-  if (p) {
-    for (const k of ['name', 'icon', 'url', 'description', 'team', 'owner', 'status', 'contact', 'sortOrder']) f[k].value = p[k] ?? '';
-    f.teamId.value = p.teamId ? String(p.teamId) : '';
-    f.color.value = p.color;
-    f.tags.value = p.tags.join(', ');
-    f.links.value = p.links.map((l) => `${l.label}|${l.url}`).join('\n');
-    f.pinned.checked = p.pinned;
-  }
-  f.name.focus();
+function openProjectForm(p, { duplicate = false } = {}) {
+  const draft = duplicate && p
+    ? { ...p, id: null, name: `${p.name}（副本）`, updates: [], health: { status: 'unknown', checkedAt: null } }
+    : p;
+  window.CardEditor.open({
+    project: draft,
+    teams: state.teams,
+    title: duplicate ? `以「${p.name}」为模板新建卡片` : undefined,
+    onSave: async (body) => {
+      if (p && !duplicate) await api(`/api/projects/${p.id}`, { method: 'PUT', body });
+      else await api('/api/projects', { method: 'POST', body });
+      toast(p && !duplicate ? '项目已更新' : '项目卡片已新增');
+      await loadConsole();
+    },
+  });
 }
-
-$('#projectForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const f = e.target;
-  const body = {
-    teamId: f.teamId.value ? Number(f.teamId.value) : null,
-    name: f.name.value, icon: f.icon.value, url: f.url.value, description: f.description.value,
-    team: f.team.value, owner: f.owner.value, status: f.status.value, contact: f.contact.value,
-    color: f.color.value, sortOrder: Number(f.sortOrder.value || 0), pinned: f.pinned.checked,
-    tags: f.tags.value,
-    links: f.links.value.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
-      const i = line.indexOf('|');
-      return i < 0 ? { label: '链接', url: line } : { label: line.slice(0, i).trim(), url: line.slice(i + 1).trim() };
-    }),
-  };
-  try {
-    if (editingProjectId) await api(`/api/projects/${editingProjectId}`, { method: 'PUT', body });
-    else await api('/api/projects', { method: 'POST', body });
-    f.closest('dialog').close();
-    toast(editingProjectId ? '项目已更新' : '项目卡片已新增');
-    await loadConsole();
-  } catch (err) {
-    $('[data-error]', f).textContent = err.message;
-  }
-});
 
 $('#projectRows').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-p-action]');
@@ -306,6 +281,7 @@ $('#projectRows').addEventListener('click', async (e) => {
   if (!p) return;
   const act = b.dataset.pAction;
   if (act === 'edit') openProjectForm(p);
+  else if (act === 'duplicate') openProjectForm(p, { duplicate: true });
   else if (act === 'updates') openUpdates(p);
   else if (act === 'key') openKeyDialog(p);
   else if (act === 'delete') {

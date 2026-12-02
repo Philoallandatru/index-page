@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>管理后台 · AI 提效项目导航</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%234f46e5'/><path d='M16 7l2.2 6.8L25 16l-6.8 2.2L16 25l-2.2-6.8L7 16l6.8-2.2z' fill='white'/></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
   <link rel="stylesheet" href="/admin/admin.css" />
+  <link rel="stylesheet" href="/card-styles.css" />
 </head>
 <body>
   <!-- 未登录：管理员登录页 -->
@@ -146,44 +145,6 @@
     </main>
   </div>
 
-  <!-- 新增 / 编辑项目卡片 -->
-  <dialog id="projectDialog" class="dialog">
-    <form method="dialog" id="projectForm" class="dialog-body">
-      <div class="dialog-head">
-        <h2 data-title>新增项目卡片</h2>
-        <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
-      </div>
-      <div class="form-grid">
-        <label class="field span-2"><span>项目名称 *</span><input name="name" required maxlength="40" /></label>
-        <label class="field"><span>图标（Emoji）</span><input name="icon" maxlength="8" placeholder="🤖" /></label>
-        <label class="field"><span>主题色</span><input name="color" type="color" value="#4f46e5" /></label>
-        <label class="field span-4"><span>访问地址 *</span><input name="url" required placeholder="http://10.0.0.1:8080 或 /path" /></label>
-        <label class="field span-4"><span>项目简介</span><textarea name="description" rows="2" maxlength="300"></textarea></label>
-        <label class="field span-2"><span>所属团队 / 分类</span>
-          <select name="teamId"><option value="">未分类（独立显示）</option></select>
-        </label>
-        <label class="field span-2"><span>自定义团队名（未选团队时生效）</span><input name="team" maxlength="40" /></label>
-        <label class="field span-2"><span>负责人</span><input name="owner" maxlength="40" /></label>
-        <label class="field span-2"><span>状态</span>
-          <select name="status">
-            <option value="online">运行中</option><option value="beta">公测</option>
-            <option value="dev">开发中</option><option value="offline">已下线</option>
-          </select>
-        </label>
-        <label class="field span-2"><span>联系方式</span><input name="contact" maxlength="80" placeholder="邮箱 / IM 群" /></label>
-        <label class="field span-2"><span>标签（逗号分隔）</span><input name="tags" placeholder="研发, 代码" /></label>
-        <label class="field span-4"><span>附加链接（每行：名称|地址）</span><textarea name="links" rows="2" placeholder="使用文档|http://10.0.0.1:8080/docs"></textarea></label>
-        <label class="field span-2"><span>排序值（越大越靠前）</span><input name="sortOrder" type="number" step="1" value="0" /></label>
-        <label class="field check span-2"><input name="pinned" type="checkbox" /><span>在主页置顶显示</span></label>
-      </div>
-      <p class="form-error" data-error></p>
-      <div class="dialog-actions">
-        <button type="button" class="btn btn-ghost" data-close>取消</button>
-        <button type="submit" class="btn btn-primary" value="submit">保存项目</button>
-      </div>
-    </form>
-  </dialog>
-
   <!-- 新增 / 编辑团队分类 -->
   <dialog id="teamDialog" class="dialog">
     <form method="dialog" id="teamForm" class="dialog-body">
@@ -249,6 +210,8 @@
   </dialog>
 
   <div class="toast" id="toast" role="status"></div>
+  <script src="/card-renderer.js"></script>
+  <script src="/card-editor.js"></script>
   <script src="/admin/admin.js"></script>
 </body>
 </html>

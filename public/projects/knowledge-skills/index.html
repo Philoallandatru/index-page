@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>知识库 &amp; 全套 Skill 工作台 · Clone And Convert / LLM-Wiki-Compiler</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%234f46e5'/><path d='M7 8a3 3 0 0 1 3-3h14v20H10a3 3 0 0 0-3 3z' stroke='white' stroke-width='2.2' fill='none'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/projects/knowledge-skills/page.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="grid-pattern"></div></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="/projects/knowledge-skills/">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 19.5V5.5M8 7h8M8 11h5"/></svg>
+          </span>
+          <span>KNOWLEDGE // SKILLS</span>
+        </a>
+        <a class="team-pill" href="/team/workspace">办公智能组</a>
+      </div>
+      <nav class="top-nav" aria-label="页面导航">
+        <a href="#compiler">编译流水线</a>
+        <a href="#skills">全套 Skill 矩阵</a>
+        <a href="#qa-demo">知识问答演示</a>
+      </nav>
+      <div class="top-actions">
+        <a class="btn btn-ghost btn-sm" href="/">← 返回导航</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero with Knowledge Graph Constellation -->
+    <section class="hero" id="top">
+      <canvas id="kgCanvas" aria-hidden="true"></canvas>
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="pulse"></span>ENTERPRISE KNOWLEDGE BASE &amp; AGENT SKILL SUITE</div>
+        <h1>企业知识库 &amp; <span class="grad">全套 Skill 工作台</span></h1>
+        <p class="lead">以 <code>Clone And Convert</code> 与 <code>LLM-Wiki-Compiler</code> 为核心引擎，把异构代码仓、PDF、飞书文档与历史对话自动编译为可检索、可溯源、带双向链接的活体 Markdown 知识库。</p>
+        <div class="stats-line">
+          <span class="stat-inline"><b>08</b><span>CORE SKILLS</span></span>
+          <i class="stat-sep">/</i>
+          <span class="stat-inline"><b>100%</b><span>MARKDOWN WIKI</span></span>
+          <i class="stat-sep">/</i>
+          <span class="stat-inline"><b>&lt;120ms</b><span>HYBRID RETRIEVAL</span></span>
+          <i class="stat-sep">/</i>
+          <span class="stat-inline"><b>ZERO</b><span>VENDOR LOCK-IN</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clone And Convert + LLM-Wiki-Compiler Live Studio -->
+    <section class="section" id="compiler">
+      <div class="section-head">
+        <div>
+          <span class="kicker">01 // CLONE AND CONVERT &amp; LLM-WIKI-COMPILER</span>
+          <h2>交互式知识编译流水线</h2>
+          <p>选择任意异构输入源，运行编译流水线即可预览如何从原始资料自动生成带 <code>[[wikilink]]</code> 的结构化 Wiki 与图谱索引。</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="runCompileBtn">▶ 运行编译流水线</button>
+      </div>
+
+      <div class="source-tabs" id="sourceTabs">
+        <button type="button" class="active" data-src="repo">GitHub 代码仓 (Clone &amp; Convert → 架构导读 + API Wiki)</button>
+        <button type="button" data-src="docs">PDF / Word / 飞书文档 (Clone &amp; Convert → 标准 Markdown)</button>
+        <button type="button" data-src="chat">历史会话与评审记录 (LLM-Wiki-Compiler → 领域词条 + ADR)</button>
+      </div>
+
+      <div class="compiler-stage-bar" id="compilerStages">
+        <div class="c-step active"><span>01</span>Clone / Fetch</div>
+        <div class="c-step"><span>02</span>Clean &amp; Convert</div>
+        <div class="c-step"><span>03</span>Semantic Chunk</div>
+        <div class="c-step"><span>04</span>Wikilink &amp; Graph</div>
+        <div class="c-step"><span>05</span>Build INDEX.md</div>
+      </div>
+
+      <div class="compiler-grid">
+        <div class="log-panel">
+          <div class="dark-head"><span>compiler@wiki-engine ~</span><b id="compileStatus">READY</b></div>
+          <pre class="log-out" id="compileLog"></pre>
+        </div>
+        <div class="output-panel">
+          <div class="out-head">
+            <div class="out-tabs" id="outTabs">
+              <button type="button" class="active" data-out="markdown">编译产物 Markdown</button>
+              <button type="button" data-out="graph">知识图谱预览</button>
+              <button type="button" data-out="index">INDEX.md 目录索引</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs" id="copyOutBtn">复制产物</button>
+          </div>
+          <div class="out-body">
+            <pre class="md-out" id="outMarkdown"></pre>
+            <div class="graph-out" id="outGraph" hidden><canvas id="miniGraphCanvas"></canvas></div>
+            <pre class="md-out" id="outIndex" hidden></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Skill Matrix -->
+    <section class="section" id="skills">
+      <div class="section-head">
+        <div>
+          <span class="kicker">02 // FULL AGENT SKILL ECOSYSTEM</span>
+          <h2>全套 Skill 能力矩阵</h2>
+          <p>覆盖数据采集、Wiki 编译、混合检索与多 Agent 分发同步，点击任意卡片即可查看 <code>SKILL.md</code> 规范与调用命令。</p>
+        </div>
+        <div class="skill-search-wrap">
+          <input id="skillSearch" type="search" placeholder="搜索 Skill 名称或用途…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="cat-chips" id="catChips">
+        <button type="button" class="active" data-cat="all">全部 Skill</button>
+        <button type="button" data-cat="ingest">采集转换</button>
+        <button type="button" data-cat="compile">知识编译</button>
+        <button type="button" data-cat="retrieve">检索问答</button>
+        <button type="button" data-cat="collab">研发协作</button>
+        <button type="button" data-cat="sync">同步分发</button>
+      </div>
+
+      <div class="skills-grid" id="skillsGrid"></div>
+    </section>
+
+    <!-- Grounded Q&A Preview -->
+    <section class="section" id="qa-demo">
+      <div class="section-head">
+        <div>
+          <span class="kicker">03 // GROUNDED KNOWLEDGE Q&amp;A</span>
+          <h2>可追溯引用的知识问答演示</h2>
+          <p>所有回答均基于编译后的本地 Markdown Wiki 与向量索引生成，并强制附带 <code>[[wikilink]]</code> 出处与匹配度。</p>
+        </div>
+      </div>
+
+      <div class="qa-wrap">
+        <div class="qa-prompts" id="qaPrompts">
+          <button type="button" class="active" data-q="0">Clone And Convert 如何把一个 GitHub 仓库转换成可检索的知识库？</button>
+          <button type="button" data-q="1">LLM-Wiki-Compiler 相比传统 RAG 分块检索有什么优势？</button>
+          <button type="button" data-q="2">写好的 Skill 如何通过 skill-sync 一键分发给团队内所有 AI Agent？</button>
+        </div>
+        <div class="qa-answer-box">
+          <div class="qa-answer-head"><span>COPILOT ANSWER</span><b id="qaMeta">MATCH 98.4% · 3 CITATIONS</b></div>
+          <div class="qa-answer" id="qaAnswer"></div>
+          <div class="qa-cites" id="qaCites"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>KNOWLEDGE // SKILLS · 办公智能组 · <a href="/team/workspace">进入办公智能组主页</a></span>
+    <a href="/">← 返回 AI 提效项目总导航</a>
+  </footer>
+
+  <!-- Skill Spec Modal -->
+  <dialog id="skillDialog" class="dialog">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <div>
+          <span class="kicker" id="sdCat">SKILL SPEC</span>
+          <h2 id="sdTitle">skill-name</h2>
+        </div>
+        <button type="button" class="icon-btn" id="sdClose" aria-label="关闭">✕</button>
+      </div>
+      <p class="sd-desc" id="sdDesc"></p>
+      <div class="sd-meta" id="sdMeta"></div>
+      <div class="code-head">
+        <h3>SKILL.md 规范片段</h3>
+        <button type="button" class="btn btn-ghost btn-xs" id="sdCopy">复制 SKILL.md</button>
+      </div>
+      <pre class="sd-code" id="sdCode"></pre>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/projects/knowledge-skills/page.js"></script>
+</body>
+</html>

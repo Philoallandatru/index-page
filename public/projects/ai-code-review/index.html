@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Code &amp; AI PR Review 全流程 · 项目主页</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%234f46e5'/><path d='M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/projects/ai-code-review/page.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="grid-pattern"></div></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="/projects/ai-code-review/">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="14" y1="5" x2="10" y2="19"/></svg>
+          </span>
+          <span>CODEFLOW // AI</span>
+        </a>
+        <a class="team-pill" href="/team/devops">研发效能组</a>
+      </div>
+      <nav class="top-nav" aria-label="页面导航">
+        <a href="#pipeline">全流程</a>
+        <a href="#sandbox">PR 审查沙盒</a>
+        <a href="#agents">多 Agent 架构</a>
+        <a href="#rules">规则门禁</a>
+        <a href="#metrics">效能与接入</a>
+      </nav>
+      <div class="top-actions">
+        <a class="btn btn-ghost btn-sm" href="/">← 返回导航</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero + 6-Stage Interactive Pipeline -->
+    <section class="hero" id="top">
+      <div class="eyebrow"><span class="pulse"></span>AI CODING &amp; PR REVIEW · END-TO-END WORKFLOW</div>
+      <h1>AI Code &amp; AI PR Review <span class="grad">全流程工作台</span></h1>
+      <p class="lead">从需求拆解、仓库级代码生成、本地单测自愈到 GitLab/GitHub MR 自动多 Agent 审查与一键修复，让研发团队兼顾交付速度与代码质量。</p>
+
+      <div class="stats-line">
+        <span class="stat-inline"><b>35s</b><span>AVG REVIEW</span></span>
+        <i class="stat-sep">/</i>
+        <span class="stat-inline"><b>94.2%</b><span>DEFECT RECALL</span></span>
+        <i class="stat-sep">/</i>
+        <span class="stat-inline"><b>68%</b><span>AI PATCH ACCEPT</span></span>
+        <i class="stat-sep">/</i>
+        <span class="stat-inline"><b>-62%</b><span>MR WAIT TIME</span></span>
+      </div>
+
+      <!-- 6-Stage Workflow Pipeline -->
+      <div class="pipeline-wrap" id="pipeline">
+        <canvas id="pipelineCanvas" aria-hidden="true"></canvas>
+        <div class="pipeline-steps" id="pipelineSteps">
+          <button type="button" class="stage active" data-stage="0">
+            <span class="st-num">01</span>
+            <b>需求拆解 Spec</b>
+            <span>PRD → 任务与接口契约</span>
+          </button>
+          <button type="button" class="stage" data-stage="1">
+            <span class="st-num">02</span>
+            <b>AI 编码生成</b>
+            <span>Repo-Map 跨文件实现</span>
+          </button>
+          <button type="button" class="stage" data-stage="2">
+            <span class="st-num">03</span>
+            <b>本地单测自愈</b>
+            <span>自动补全用例与修复</span>
+          </button>
+          <button type="button" class="stage" data-stage="3">
+            <span class="st-num">04</span>
+            <b>MR / PR 自动触发</b>
+            <span>Webhook 秒级拉取 Diff</span>
+          </button>
+          <button type="button" class="stage" data-stage="4">
+            <span class="st-num">05</span>
+            <b>多维 AI 审查</b>
+            <span>安全 / 逻辑 / 性能并行</span>
+          </button>
+          <button type="button" class="stage" data-stage="5">
+            <span class="st-num">06</span>
+            <b>一键修复合入</b>
+            <span>行级 Suggestion 与门禁</span>
+          </button>
+        </div>
+        <div class="stage-inspector" id="stageInspector"></div>
+      </div>
+    </section>
+
+    <!-- Interactive PR Diff Review Sandbox -->
+    <section class="section" id="sandbox">
+      <div class="section-head">
+        <div>
+          <span class="kicker">01 // LIVE PR REVIEW SANDBOX</span>
+          <h2>交互式 AI PR 审查沙盒</h2>
+          <p>切换真实代码场景，点击「运行 AI 审查扫描」实时定位隐藏风险，并可一键应用 AI 修复补丁。</p>
+        </div>
+        <div class="sandbox-actions">
+          <button type="button" class="btn btn-primary" id="runScanBtn">⚡ 运行 AI 审查扫描</button>
+          <button type="button" class="btn btn-ghost" id="applyFixBtn" disabled>✓ 应用 AI 修复补丁</button>
+        </div>
+      </div>
+
+      <div class="pr-tabs" id="prTabs" role="tablist">
+        <button type="button" class="active" data-pr="go">PR #842 · Go 并发竞态与空指针</button>
+        <button type="button" data-pr="node">PR #915 · Node SQL 注入与越权</button>
+        <button type="button" data-pr="react">PR #1024 · React 性能与内存泄漏</button>
+      </div>
+
+      <div class="diff-studio">
+        <div class="studio-head">
+          <div class="studio-file">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <code id="prFile">internal/session/cache.go</code>
+            <span class="pr-badge pending" id="prStatus">CHANGES REQUESTED</span>
+          </div>
+          <div class="studio-meta" id="prMeta">3 处潜在风险 · 耗时 32ms</div>
+        </div>
+        <div class="studio-body">
+          <div class="scan-beam" id="scanBeam"></div>
+          <div class="code-pane" id="codePane"></div>
+          <aside class="review-pane" id="reviewPane"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Agent Architecture -->
+    <section class="section" id="agents">
+      <div class="section-head">
+        <div>
+          <span class="kicker">02 // MULTI-AGENT ARCHITECTURE</span>
+          <h2>四维协同审查 Agent 矩阵</h2>
+          <p>相比单 Prompt 泛泛点评，系统将 PR Diff 拆解为 AST 影响面与上下文切片，由 4 个专职 Agent 并行审计并交叉消歧。</p>
+        </div>
+      </div>
+      <div class="agents-grid">
+        <article class="glass-card">
+          <div class="card-glow"></div>
+          <div class="card-ico"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg></div>
+          <h3>安全审计 Agent</h3>
+          <p>污点传播与敏感操作检测，覆盖 SQL 注入、SSRF、硬编码凭证、越权访问与不安全反序列化。</p>
+          <div class="card-meta"><span>OWASP Top 10 · 零误报过滤</span><b>BLOCKING</b></div>
+        </article>
+        <article class="glass-card">
+          <div class="card-glow"></div>
+          <div class="card-ico"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8M8.5 6h7"/></svg></div>
+          <h3>架构与逻辑 Agent</h3>
+          <p>结合调用链追踪空指针、边界条件遗漏、并发锁竞争、事务未回滚及事务内外部 RPC 调用。</p>
+          <div class="card-meta"><span>AST 调用链 · 跨文件分析</span><b>HIGH</b></div>
+        </article>
+        <article class="glass-card">
+          <div class="card-glow"></div>
+          <div class="card-ico"><svg class="ui-icon" viewBox="0 0 24 24"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg></div>
+          <h3>性能与成本 Agent</h3>
+          <p>识别 N+1 数据库查询、大循环内分配、未清理定时器/订阅泄漏，以及重复渲染导致的高开销。</p>
+          <div class="card-meta"><span>复杂度识别 · 内存泄漏</span><b>ADVISORY</b></div>
+        </article>
+        <article class="glass-card">
+          <div class="card-glow"></div>
+          <div class="card-ico"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 14.5h9"/></svg></div>
+          <h3>规范与单测 Agent</h3>
+          <p>对照团队 `AGENTS.md` 与编码规范校验命名与注释完整性，并自动为新增分支补齐单元测试建议。</p>
+          <div class="card-meta"><span>团队规范 · 单测覆盖补全</span><b>AUTO-TEST</b></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Quality Gate & Configurator -->
+    <section class="section" id="rules">
+      <div class="section-head">
+        <div>
+          <span class="kicker">03 // QUALITY GATE CONFIGURATOR</span>
+          <h2>可视化规则门禁与配置生成</h2>
+          <p>按仓库自由开关审查规则，右侧实时生成可直接提交到仓库根目录的 <code>.ai-review.yml</code>。</p>
+        </div>
+      </div>
+      <div class="rules-grid">
+        <div class="rules-panel" id="rulesToggles">
+          <label class="rule-row">
+            <div><b>阻断高危安全漏洞</b><span>发现 CRITICAL / HIGH 安全问题时禁止合入</span></div>
+            <input type="checkbox" data-rule="blockSecurity" checked />
+          </label>
+          <label class="rule-row">
+            <div><b>强制核心函数单元测试</b><span>新增公共 API 缺少测试覆盖时触发提醒</span></div>
+            <input type="checkbox" data-rule="requireTests" checked />
+          </label>
+          <label class="rule-row">
+            <div><b>自动生成 PR 变更摘要</b><span>在 MR 描述顶部生成影响范围与架构图说明</span></div>
+            <input type="checkbox" data-rule="autoSummary" checked />
+          </label>
+          <label class="rule-row">
+            <div><b>硬编码密钥与 Token 扫描</b><span>拦截 AK/SK、数据库连接串与私钥提交</span></div>
+            <input type="checkbox" data-rule="secretScan" checked />
+          </label>
+          <label class="rule-row">
+            <div><b>审查结论同步至导航看板</b><span>通过 Webhook 推送最新审查动态到团队卡片</span></div>
+            <input type="checkbox" data-rule="pushPortal" checked />
+          </label>
+        </div>
+        <div class="yaml-panel">
+          <div class="yaml-head">
+            <span>.ai-review.yml</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="copyYamlBtn">复制配置</button>
+          </div>
+          <pre class="yaml-code" id="yamlOut"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Impact & CI Integration -->
+    <section class="section" id="metrics">
+      <div class="section-head">
+        <div>
+          <span class="kicker">04 // IMPACT &amp; CI INTEGRATION</span>
+          <h2>研发提效实测与 CI 一键接入</h2>
+          <p>对比接入 AI Code &amp; PR Review 前后的团队研发效能变化，两步配置即可接入现有 GitLab CI / GitHub Actions。</p>
+        </div>
+      </div>
+      <div class="impact-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <b>接入前后研发指标对比</b>
+            <span class="chart-legend"><i class="l-before"></i>接入前 <i class="l-after"></i>接入后</span>
+          </div>
+          <canvas id="impactCanvas"></canvas>
+        </div>
+        <div class="ci-card">
+          <div class="yaml-head">
+            <span>.gitlab-ci.yml（3 分钟接入）</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="copyCiBtn">复制 CI</button>
+          </div>
+          <pre class="yaml-code" id="ciOut"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>CODEFLOW // AI · 研发效能组 · <a href="/team/devops">进入研发效能组主页</a></span>
+    <a href="/">← 返回 AI 提效项目总导航</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/projects/ai-code-review/page.js"></script>
+</body>
+</html>

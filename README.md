@@ -17,6 +17,9 @@ npm start
 - 专用管理后台：`http://localhost:3000/admin/`（增删项目卡片、管理团队分类层级与独立主页、配置推送密钥与多管理员）
 - 深色黑科技样板页：`http://localhost:3000/showcase/`
 - 浅色高定科技样板页：`http://localhost:3000/showcase-light/`
+- 案例项目主页：
+  - AI Code & AI PR Review 全流程：`http://localhost:3000/projects/ai-code-review/`
+  - 知识库 & 全套 Skill 工作台（含 Clone And Convert / LLM-Wiki-Compiler）：`http://localhost:3000/projects/knowledge-skills/`
 
 首次启动会自动完成两件事：
 1. 若数据库中尚无管理员，创建一个初始管理员账号（默认用户名 `admin`，随机密码会直接打印在控制台；也可通过环境变量 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 指定）。
